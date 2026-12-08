@@ -928,6 +928,26 @@ function singleFieldTitle(container, element) {
   return title || "";
 }
 
+function findTableHeaderRow(table, currentRow) {
+  if (!table) return null;
+  if (table.tHead?.rows?.length) {
+    return table.tHead.rows[table.tHead.rows.length - 1];
+  }
+  if (table.rows?.[0] && table.rows[0] !== currentRow &&
+    [...table.rows[0].cells].every(c => !queryAllDeep(c, "input,textarea,select").length)) {
+    return table.rows[0];
+  }
+  // Element Plus (.el-table) / AntD (.ant-table) / iView / VxeTable 表头与表体分离为两个 <table>
+  const splitContainer = table.closest?.(".el-table,.ant-table,.ivu-table,.vxe-table");
+  if (splitContainer) {
+    const headerRows = splitContainer.querySelectorAll(
+      ".el-table__header thead tr, .ant-table-thead tr, .ivu-table-header thead tr, .vxe-table--header thead tr"
+    );
+    if (headerRows.length) return headerRows[headerRows.length - 1];
+  }
+  return null;
+}
+
 function tableCellLabelOf(element) {
   const cell = element.closest?.("td,th");
   if (!cell) return "";
@@ -936,18 +956,17 @@ function tableCellLabelOf(element) {
   let prev = cell.previousElementSibling;
   if (prev && !queryAllDeep(prev, "input,textarea,select,[role=combobox]").length) {
     const t = shortText(prev);
-    if (t && t.length <= 32) pieces.push(t);
+    if (t && t.length <= 32 && !/^\d+$/.test(t)) pieces.push(t);
   }
-  // 2. 表格列头（<thead> 或第一行 <th>，多行记录表最常见：教育经历/家庭成员表格）
+  // 2. 表格列头（兼容原生 <thead> 及 Element Plus / AntD 表头分离式表格）
   const table = cell.closest?.("table");
   const row = cell.parentElement;
   if (table && row && row.tagName === "TR" && typeof cell.cellIndex === "number" && cell.cellIndex >= 0) {
-    const headerRow = table.tHead?.rows?.[0] ||
-      (table.rows?.[0] && table.rows[0] !== row && [...table.rows[0].cells].every(c => !queryAllDeep(c, "input,textarea,select").length) ? table.rows[0] : null);
+    const headerRow = findTableHeaderRow(table, row);
     const headerCell = headerRow?.cells?.[cell.cellIndex];
     if (headerCell) {
       const ht = shortText(headerCell);
-      if (ht && ht.length <= 32 && !pieces.includes(ht)) pieces.push(ht);
+      if (ht && ht.length <= 32 && !pieces.includes(ht)) pieces.unshift(ht);
     }
   }
   return pieces.join(" ");
@@ -3562,6 +3581,8 @@ function fallbackControlByKey(block, definition, key, used) {
   if (key === "description" || key === "content" || key === "duty" || key === "result") {
     return available.find(control => control instanceof HTMLTextAreaElement || control.isContentEditable) || null;
   }
+  // 严禁把姓名/单位/职务/年龄等自由文本字段兜底塞进下拉选择框（如家庭成员“称谓”下拉）
+  if (definition.type === "family") return null;
   if (definition.type === "work") {
     const textControls = available.filter(control =>
       !(control instanceof HTMLTextAreaElement) &&
@@ -3801,12 +3822,12 @@ function recordBlocks(root, definition) {
   if (bilibiliSectionType(root) === definition.type) {
     return [...root.querySelectorAll(".bili-form-multiple")].filter(isVisible);
   }
-  // 国企常见表格型重复记录（如 <thead> 表头 + <tbody> 每行 <tr> 一条教育/家庭记录）
+  // 国企常见表格型重复记录（兼容原生 <thead> 与 Element Plus / AntD 分离表头 .el-table__header + .el-table__body）
   const tables = queryAllDeep(root, "table").filter(isVisible);
   for (const table of tables) {
     const bodyRows = [...table.querySelectorAll("tbody tr")].filter(row => isVisible(row) && controls(row).length >= 2);
     if (bodyRows.length) {
-      const headerRow = table.tHead?.rows?.[0] || table.rows?.[0];
+      const headerRow = findTableHeaderRow(table, bodyRows[0]);
       const headerText = normalizeText(headerRow?.innerText || headerRow?.textContent || "");
       const headerHits = Object.values(definition.fields).filter(aliases =>
         aliases.some(alias => headerText.includes(normalizeText(alias)))

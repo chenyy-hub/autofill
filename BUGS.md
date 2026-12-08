@@ -18,6 +18,7 @@
 | BUG-012 | v1.3.0 | `sinochem.hotjob.cn`（大易 HotJob / AntD） | `紧急情况时联系人`、血亲/近姻亲回避、其他部门意愿、招聘途径多选框未命中 | 缺少大易/央企特有问句别名与语义正则 | v1.3.1 | ✅ 已修复 |
 | BUG-013 | v1.3.0 | `sinochem.hotjob.cn`（大易 HotJob / AntD） | `ant-rate` 只读星级/简历完整度控件触发多余 Warning；外语得分/奖励类型/期刊分类/论文作者未识别 | `radioGroups` 未排除 `.ant-rate`，`REPEAT_DEFS` 缺大易子字段别名 | v1.3.1 | ✅ 已修复 |
 | BUG-014 | v1.3.1 | `sinochem.hotjob.cn`（大易 HotJob / AntD v3） | `出生日期*` 日历卡死在 `1990年 1月` 遮挡后续控件；`性别*` 无 `name` 单选组未点选；AntD 下拉框二次点击被切关 | `fillDateLikeControl` 先调 Phoenix 误点 AntD 日历多次、`chooseAntDate` 对中文 `1990年` 返回 `NaN`；`ant-radio-input` 无 `name` 且文字在 `.ant-radio-wrapper`；`openAndDetectPortal` 对 `.ant-select` 二次点击切关 | v1.3.2 | ✅ 已修复 |
+| BUG-015 | v1.3.2 | `job.ndig.com.cn`（Element Plus `el-table`） | 教育/家庭/实习/项目表格无法拆出多行（始终只认 1 行）且家庭成员把姓名错塞进称谓下拉框 | Element Plus `.el-table` 将表头 `.el-table__header` 与表体 `.el-table__body` 拆为两个独立 `<table>`，原逻辑仅查本表 `tHead` 导致列头提取为空且拆行失败 | v1.3.3 | ✅ 已修复 |
 
 ---
 
