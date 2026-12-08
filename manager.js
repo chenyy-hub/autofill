@@ -161,7 +161,8 @@ const basicGroups = [
     title: "招聘网站常见问答",
     fields: [
       ["drivingLicense", "是否有驾驶证"], ["recruitmentSource", "招聘信息来源"], ["specialty", "个人特长"],
-      ["relativesAtCompany", "是否有亲属在职"]
+      ["relativesAtCompany", "是否有亲属在职"], ["nonCompeteAgreement", "是否签订竞业/知识产权协议"],
+      ["formerName", "曾用名"]
     ]
   },
   {

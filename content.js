@@ -1,5 +1,6 @@
 const FIELD_DEFS = {
   name: ["姓名", "真实姓名", "中文姓名", "应聘人姓名", "候选人姓名", "本人姓名", "name"],
+  formerName: ["曾用名", "别名", "former name"],
   englishName: ["英文姓名", "英文名", "拼音姓名", "姓名拼音", "english name"],
   gender: ["性别", "gender", "sex"],
   birthDate: ["出生日期", "出生年月", "出生时间", "生日", "birth date", "birthday"],
@@ -19,7 +20,7 @@ const FIELD_DEFS = {
   archiveLocation: ["档案所在地", "人事档案所在地", "档案保管单位", "档案存放地", "档案地址"],
   partyOrgLocation: ["党组织关系所在地", "党组织所在地", "党团组织关系", "组织关系所在地"],
   currentCity: ["所在地点", "所在地", "现居住地", "当前居住城市", "现居城市", "现居地", "居住地"],
-  address: ["通信地址", "通讯地址", "联系地址", "详细地址", "现居住地址", "家庭住址"],
+  address: ["通信地址", "通讯地址", "联系地址", "详细地址", "现居住地址", "家庭地址", "家庭住址", "家庭通讯地址"],
   country: ["国家", "所在国家", "居住国家", "country"],
   province: ["省份", "省/州", "州", "省市", "province", "state"],
   city: ["城市", "市", "居住城市", "city"],
@@ -67,7 +68,8 @@ const FIELD_DEFS = {
   willingRelocate: ["是否接受调动", "是否接受异地", "是否愿意搬迁", "是否接受外派", "relocate", "relocation"],
   willingAdjust: ["是否服从调剂", "服从调剂", "是否接受调剂", "是否接受岗位调剂", "是否服从工作地点调剂", "是否服从分配", "是否接受工作地点调剂"],
   recruitmentSource: ["如何了解到招聘信息", "如何了解到校招信息", "如何了解到讯飞校招信息", "您是通过什么渠道了解到我们的招聘信息的", "通过什么渠道了解到我们的招聘信息", "通过什么渠道了解到", "什么渠道了解到", "招聘信息来源", "获知渠道", "应聘渠道", "信息来源", "申请渠道", "source of application", "how did you hear about us"],
-  relativesAtCompany: ["是否有亲属在本公司", "亲属任职情况", "是否有亲属在职", "亲属回避", "回避关系", "relative employed", "relatives at company"],
+  relativesAtCompany: ["是否有亲属在本公司", "亲属任职情况", "是否有亲属在职", "是否有亲属在公司任职", "亲属回避", "回避关系", "relative employed", "relatives at company"],
+  nonCompeteAgreement: ["竞业禁止", "竞业限制", "知识产权方面的协议", "竞业协议", "保密协议", "non-compete"],
   drivingLicense: ["是否有驾驶证", "驾驶证", "驾照"],
   avatarFile: ["头像", "照片", "证件照", "个人照片", "免冠照", "一寸照", "生活照", "avatar", "photo", "portrait", "headshot", "profile photo"],
   resumeAttachment: ["简历附件", "上传简历", "附件简历", "resume", "cv", "attach resume"],
@@ -141,6 +143,8 @@ const REPEAT_DEFS = [
       position: ["职位名称", "岗位名称", "任职岗位", "担任岗位", "实习岗位", "担任职务", "职位", "岗位", "job title", "title", "position"],
       type: ["工作性质", "经历类型", "实习/全职", "employment type"],
       city: ["工作地点", "工作城市", "实习地点", "城市", "location", "city"],
+      salary: ["薪酬/福利", "薪资/福利", "薪酬", "薪资", "月薪", "salary"],
+      leaveReason: ["离职原因", "离职理由", "reason for leaving"],
       description: ["工作职责", "工作内容", "实习内容", "工作描述", "职责描述", "经历描述", "内容", "描述", "description", "responsibilities"],
       hasExperience: ["是否有相关经历", "是否有校外实习或工作经历", "是否有实习经历", "是否有工作经历", "相关经历"]
     },
@@ -292,10 +296,11 @@ function isBlacklistedControl(element) {
     element.getAttribute?.("autocomplete")
   ].filter(Boolean).join(" ");
   if (BLACKLIST_CONTROL_RE.test(attrText)) return true;
-  // Also guard standalone checkbox for user agreements
+  // Also guard standalone checkbox for user agreements & declarations (e.g. 北森 郑重声明)
   if (element instanceof HTMLInputElement && element.type === "checkbox") {
-    const around = (element.parentElement?.innerText || "").slice(0, 80);
-    if (/阅读并同意|隐私政策|用户协议|服务条款|承诺书|知情同意/.test(around)) return true;
+    const wrap = element.closest?.("label,.phoenix-checkbox,.ant-checkbox-wrapper,.el-checkbox,.form-item") || element.parentElement;
+    const around = (wrap?.innerText || element.parentElement?.innerText || "").slice(0, 120);
+    if (BLACKLIST_CONTROL_RE.test(around) || /服务条款|承诺书|知情同意|声明/.test(around)) return true;
   }
   return false;
 }
@@ -343,7 +348,9 @@ const OPTION_SYNONYM_GROUPS = [
   ["网络", "官网", "招聘官网", "招聘网站", "企业官网", "互联网", "公众号", "微信公众号", "微信", "牛客", "牛客网", "智联", "BOSS直聘", "前程无忧", "线上", "校园网"],
   ["介绍", "内推", "内部推荐", "推荐", "朋友推荐", "同学推荐", "老师推荐", "亲友介绍", "熟人介绍"],
   ["双选会", "招聘会", "校招会", "校园招聘会"],
-  ["宣讲会", "校园宣讲", "宣讲", "空中宣讲"]
+  ["宣讲会", "校园宣讲", "宣讲", "空中宣讲"],
+  ["否", "无", "没有签订", "未签订", "没有", "不涉及", "无竞业"],
+  ["是", "有", "签订过", "已签订"]
 ];
 
 let appliedOtaSignature = "";
@@ -1431,6 +1438,14 @@ function matchControl(element, customFields = []) {
       best = { key, label: match.alias, confidence: match.score };
     }
   });
+  // 国企常见带公司名的问句语义识别（如“您是否有亲属在XX集团及下属公司任职？” / “竞业禁止或知识产权协议”）
+  if (!best || best.confidence < 90) {
+    if (/亲属.*?(?:任职|在职|工作|就职|就业|回避)/.test(label)) {
+      best = { key: "relativesAtCompany", label: "亲属在职情况", confidence: 96 };
+    } else if (/竞业(?:禁止|限制)|知识产权.*?协议/.test(label)) {
+      best = { key: "nonCompeteAgreement", label: "竞业/知识产权协议", confidence: 95 };
+    }
+  }
   if (element instanceof HTMLInputElement && element.type === "file") {
     const bilibiliType = knownFileControlType(element);
     if (bilibiliType === "avatar") {
@@ -1478,6 +1493,14 @@ function matchRepeatControl(element) {
     });
   });
   if (best) return best;
+  const dateStart = bestAlias(label, ["开始时间", "起始时间", "入学时间", "入职时间", "开始日期", "就读开始时间"]);
+  if (dateStart && dateStart.score >= 82) {
+    return { key: "record.start", label: dateStart.alias, confidence: dateStart.score };
+  }
+  const dateEnd = bestAlias(label, ["结束时间", "截止时间", "毕业时间", "离职时间", "结束日期", "就读结束时间"]);
+  if (dateEnd && dateEnd.score >= 82) {
+    return { key: "record.end", label: dateEnd.alias, confidence: dateEnd.score };
+  }
   const placeholder = normalizeText(element.getAttribute("placeholder"));
   if (placeholder === "年" || placeholder === "月") {
     return { key: "record.date", label: placeholder, confidence: 70 };
@@ -4041,7 +4064,7 @@ async function fillBaseFields(data, customFields, settings, handled, targets, ai
   const candidates = new Map(availableCandidates(data, customFields, settings).map(candidate => [candidate.key, candidate]));
   const claimedSingleValueKeys = new Set();
   const singleValueKeys = new Set([
-    "name", "englishName", "gender", "birthDate", "age", "nationality", "ethnicity",
+    "name", "formerName", "englishName", "gender", "birthDate", "age", "nationality", "ethnicity",
     "politics", "partyDate", "maritalStatus", "health", "bloodType", "height", "weight", "nativePlace",
     "birthplace", "household", "archiveLocation", "partyOrgLocation", "currentCity", "address", "country", "province", "city",
     "postalCode", "phone", "phoneCountryCode", "email", "wechat", "qq", "linkedin",
@@ -4053,7 +4076,7 @@ async function fillBaseFields(data, customFields, settings, handled, targets, ai
     "expectedRole", "targetIndustry", "targetFunction", "expectedCity", "expectedSalary", "jobType",
     "latestCompany", "currentPosition", "currentDepartment", "availableDate",
     "availableDays", "internshipStartDate", "internshipDuration", "willingRelocate", "willingAdjust",
-    "recruitmentSource", "relativesAtCompany", "drivingLicense", "avatarFile",
+    "recruitmentSource", "relativesAtCompany", "nonCompeteAgreement", "drivingLicense", "avatarFile",
     "resumeAttachment", "skillsSummary", "languagesSummary", "summary"
   ]);
 
