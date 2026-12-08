@@ -2315,87 +2315,135 @@ async function fillThroneDateRange(block, record, overwrite, used) {
 }
 
 async function chooseAntDate(element, value) {
-  const picker = element.closest?.(".ant-calendar-picker");
+  const picker = element.closest?.(".ant-calendar-picker,.ant-picker");
   if (!picker) return false;
   const match = String(value || "").match(/(\d{4})\D{0,3}(\d{1,2})(?:\D{0,3}(\d{1,2}))?/);
   if (!match) return false;
   const targetYear = Number(match[1]);
   const targetMonth = Number(match[2]);
   const targetDay = Number(match[3] || 1);
+  const formatted = `${targetYear}-${String(targetMonth).padStart(2, "0")}-${String(targetDay).padStart(2, "0")}`;
 
-  clickElement(picker);
-  await sleep(220);
-  let calendar = visibleOne(".ant-calendar");
+  // 避免重复点击把已经打开的日历切关闭
+  let calendar = visibleOne(".ant-calendar,.ant-picker-dropdown:not(.ant-picker-dropdown-hidden)");
+  if (!calendar) {
+    clickElement(picker);
+    await sleep(240);
+    calendar = visibleOne(".ant-calendar,.ant-picker-dropdown:not(.ant-picker-dropdown-hidden)");
+  }
   if (!calendar) return false;
 
-  const yearSwitch = calendar.querySelector(".ant-calendar-year-select");
+  // 优先通道：AntD v3 日历弹窗顶部自带的 .ant-calendar-input 直接输入（最稳最快）
+  const calInput = calendar.querySelector(".ant-calendar-input");
+  if (calInput && isVisible(calInput) && !calInput.readOnly) {
+    setSearchValue(calInput, formatted);
+    calInput.dispatchEvent(new Event("change", { bubbles: true }));
+    await sleep(160);
+    calInput.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", code: "Enter", keyCode: 13, bubbles: true }));
+    await sleep(220);
+    const valNow = String(element.value || "").trim();
+    if (valNow && valNow.includes(String(targetYear))) {
+      if (visibleOne(".ant-calendar")) {
+        document.body.click();
+        await sleep(100);
+      }
+      return true;
+    }
+  }
+
+  // 兜底通道：点击年份/月份/日期面板（兼容中文“1990年/2000年”带“年”字样）
+  const yearSwitch = calendar.querySelector(".ant-calendar-year-select,.ant-picker-year-btn");
   if (yearSwitch) {
     clickElement(yearSwitch);
-    await sleep(140);
-    let yearPanel = visibleOne(".ant-calendar-year-panel");
+    await sleep(160);
+    let yearPanel = visibleOne(".ant-calendar-year-panel,.ant-picker-year-panel");
     for (let attempt = 0; yearPanel && attempt < 12; attempt += 1) {
-      const years = [...yearPanel.querySelectorAll(".ant-calendar-year-panel-year")]
-        .map(node => Number(normalizeText(node.textContent)))
-        .filter(Boolean);
+      const years = [...yearPanel.querySelectorAll(".ant-calendar-year-panel-year,.ant-picker-cell-inner")]
+        .map(node => Number((node.textContent || "").match(/\d{4}/)?.[0] || 0))
+        .filter(y => y >= 1900 && y <= 2100);
       if (years.length && targetYear < Math.min(...years)) {
-        clickElement(yearPanel.querySelector(".ant-calendar-year-panel-prev-decade-btn"));
-        await sleep(100);
+        clickElement(yearPanel.querySelector(".ant-calendar-year-panel-prev-decade-btn,.ant-picker-header-super-prev-btn"));
+        await sleep(120);
       } else if (years.length && targetYear > Math.max(...years)) {
-        clickElement(yearPanel.querySelector(".ant-calendar-year-panel-next-decade-btn"));
-        await sleep(100);
+        clickElement(yearPanel.querySelector(".ant-calendar-year-panel-next-decade-btn,.ant-picker-header-super-next-btn"));
+        await sleep(120);
       } else {
         break;
       }
-      yearPanel = visibleOne(".ant-calendar-year-panel");
+      yearPanel = visibleOne(".ant-calendar-year-panel,.ant-picker-year-panel");
     }
-    const yearCell = [...(yearPanel?.querySelectorAll(".ant-calendar-year-panel-cell") || [])]
-      .find(cell =>
-        normalizeText(cell.querySelector(".ant-calendar-year-panel-year")?.textContent) === String(targetYear) &&
-        !cell.classList.contains("ant-calendar-year-panel-cell-disabled")
-      );
-    if (!yearCell) return false;
+    const yearCell = [...(yearPanel?.querySelectorAll(".ant-calendar-year-panel-cell,.ant-picker-cell") || [])]
+      .find(cell => {
+        const y = Number((cell.querySelector(".ant-calendar-year-panel-year,.ant-picker-cell-inner")?.textContent || cell.textContent || "").match(/\d{4}/)?.[0] || 0);
+        return y === targetYear &&
+          !cell.classList.contains("ant-calendar-year-panel-cell-disabled") &&
+          !cell.classList.contains("ant-picker-cell-disabled");
+      });
+    if (!yearCell) {
+      document.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true }));
+      document.body.click();
+      await sleep(120);
+      return false;
+    }
     clickElement(yearCell);
-    await sleep(140);
+    await sleep(160);
   }
 
-  calendar = visibleOne(".ant-calendar");
-  const monthSwitch = calendar?.querySelector(".ant-calendar-month-select");
+  calendar = visibleOne(".ant-calendar,.ant-picker-dropdown:not(.ant-picker-dropdown-hidden)");
+  const monthSwitch = calendar?.querySelector(".ant-calendar-month-select,.ant-picker-month-btn");
   if (monthSwitch) {
     clickElement(monthSwitch);
-    await sleep(140);
-    const monthPanel = visibleOne(".ant-calendar-month-panel");
-    const monthCells = [...(monthPanel?.querySelectorAll(".ant-calendar-month-panel-cell") || [])]
-      .filter(cell => !cell.classList.contains("ant-calendar-month-panel-cell-disabled"));
-    const monthCell = monthCells[targetMonth - 1];
-    if (!monthCell) return false;
+    await sleep(160);
+    const monthPanel = visibleOne(".ant-calendar-month-panel,.ant-picker-month-panel");
+    const monthCells = [...(monthPanel?.querySelectorAll(".ant-calendar-month-panel-cell,.ant-picker-cell") || [])]
+      .filter(cell => !cell.classList.contains("ant-calendar-month-panel-cell-disabled") && !cell.classList.contains("ant-picker-cell-disabled"));
+    const monthCell = monthCells.find(c => Number((c.textContent || "").match(/\d+/)?.[0] || 0) === targetMonth) || monthCells[targetMonth - 1];
+    if (!monthCell) {
+      document.body.click();
+      await sleep(120);
+      return false;
+    }
     clickElement(monthCell);
-    await sleep(140);
+    await sleep(160);
   }
 
-  calendar = visibleOne(".ant-calendar");
-  const dayCell = [...(calendar?.querySelectorAll(".ant-calendar-cell") || [])]
+  calendar = visibleOne(".ant-calendar,.ant-picker-dropdown:not(.ant-picker-dropdown-hidden)");
+  const dayCell = [...(calendar?.querySelectorAll(".ant-calendar-cell,.ant-picker-cell") || [])]
     .find(cell =>
-      normalizeText(cell.querySelector(".ant-calendar-date")?.textContent) === String(targetDay) &&
+      Number((cell.querySelector(".ant-calendar-date,.ant-picker-cell-inner")?.textContent || "").match(/\d+/)?.[0] || 0) === targetDay &&
       !cell.classList.contains("ant-calendar-last-month-cell") &&
       !cell.classList.contains("ant-calendar-next-month-btn-day") &&
-      !cell.classList.contains("ant-calendar-disabled-cell")
+      !cell.classList.contains("ant-calendar-disabled-cell") &&
+      !cell.classList.contains("ant-picker-cell-disabled")
     );
-  if (!dayCell) return false;
+  if (!dayCell) {
+    document.body.click();
+    await sleep(120);
+    return false;
+  }
   clickElement(dayCell);
   await sleep(180);
-  return Boolean(String(element.value || "").trim());
+  const ok = Boolean(String(element.value || "").trim());
+  if (!ok && visibleOne(".ant-calendar")) {
+    document.body.click();
+    await sleep(120);
+  }
+  return ok;
 }
 
 async function chooseAntMonth(element, value) {
-  const picker = element.closest?.(".ant-calendar-picker");
+  const picker = element.closest?.(".ant-calendar-picker,.ant-picker");
   const date = splitDate(value);
   const targetYear = Number(date.year);
   const targetMonth = Number(date.month);
   if (!picker || !targetYear || !targetMonth) return false;
 
-  clickElement(picker);
-  await sleep(180);
   let panel = visibleOne(".ant-calendar-month-panel");
+  if (!panel) {
+    clickElement(picker);
+    await sleep(200);
+    panel = visibleOne(".ant-calendar-month-panel");
+  }
   if (!panel) return false;
 
   for (let attempt = 0; attempt < 40; attempt += 1) {
@@ -2809,14 +2857,17 @@ async function openAndDetectPortal(target, element) {
   // Try clicking the wrapper first
   clickElement(target);
   await sleep(260);
+  // AntD v3/v4 下拉框展开后会移除 -hidden 类，直接优先识别，绝不再补点一次导致切关！
+  const antMenu = visibleOne(".ant-select-dropdown:not(.ant-select-dropdown-hidden),.el-select-dropdown:not([style*='display: none'])");
+  if (antMenu && (!target || !antMenu.contains(target))) return antMenu;
+
   let portal = diffOpenedPortal(before, target);
-  if (!portal && element && element !== target) {
+  if (!portal && element && element !== target && !target.classList?.contains("ant-select")) {
     clickElement(element);
     await sleep(260);
     portal = diffOpenedPortal(before, target);
   }
-  if (!portal) {
-    // Some Beisen Phoenix selects bind click on the inner arrow/icon or input
+  if (!portal && !target.classList?.contains("ant-select")) {
     const trigger = target.querySelector?.("input:not([type=hidden]),[class*='arrow'],[class*='icon'],svg");
     if (trigger && trigger !== element) {
       clickElement(trigger);
@@ -3176,6 +3227,24 @@ async function fillDateLikeControl(element, value) {
   if (!/日期|时间|年月|date|month|到岗|入职|开始|结束|有效期|到期|毕业|实习至/.test(label) &&
     !/date|month/.test(element.type || "")) return false;
   if (!/^\d{4}-\d{1,2}/.test(formatted)) return false;
+
+  // AntD 日期控件直达通道：绝不让 Phoenix 日期函数乱点 .ant-calendar-picker 把弹窗切关！
+  if (element.closest?.(".ant-calendar-picker,.ant-picker")) {
+    const hasDay = /\d{4}\D+\d{1,2}\D+\d{1,2}/.test(String(value || ""));
+    if (hasDay) {
+      if (await chooseAntDate(element, value)) return true;
+      if (await chooseAntMonth(element, value)) return true;
+    } else {
+      if (await chooseAntMonth(element, value)) return true;
+      if (await chooseAntDate(element, value)) return true;
+    }
+    if (visibleOne(".ant-calendar")) {
+      document.body.click();
+      await sleep(120);
+    }
+    return false;
+  }
+
   if (/\d{4}\D+\d{1,2}\D+\d{1,2}/.test(String(value || "")) && await choosePhoenixDate(element, value)) return true;
   if (await choosePhoenixMonth(element, value)) return true;
   if (await chooseAntMonth(element, value)) return true;
@@ -3287,12 +3356,18 @@ async function fillControlCore(element, value, overwrite = false) {
   }
 
   if (element.type === "radio" || element.type === "checkbox") {
-    const group = element.name
-      ? queryAllDeep(ownerRoot(element), `input[name="${CSS.escape(element.name)}"]`)
-      : [element];
+    const radioWrap = element.type === "radio"
+      ? element.closest?.(".ant-radio-group,.el-radio-group,.phoenix-radio-group,[role=radiogroup]")
+      : null;
+    const group = radioWrap
+      ? [...radioWrap.querySelectorAll("input[type=radio]")]
+      : element.name
+        ? queryAllDeep(ownerRoot(element), `input[name="${CSS.escape(element.name)}"]`)
+        : [element];
     if (!overwrite && group.some(item => item.checked)) return "skipped";
     const option = group.find(item => {
-      const optionLabel = labelOf(item);
+      const ownWrapText = (item.closest?.("label,.ant-radio-wrapper,.el-radio,.phoenix-radio-group__radioItem")?.innerText || "").trim();
+      const optionLabel = ownWrapText || labelOf(item);
       return optionMatchText(item.value, value) || optionMatchText(optionLabel, value);
     });
     if (!option && element.type === "checkbox" && group.length === 1) {
@@ -3302,7 +3377,9 @@ async function fillControlCore(element, value, overwrite = false) {
       return "filled";
     }
     if (!option) return "failed";
-    option.click();
+    const clickTarget = option.closest?.("label,.ant-radio-wrapper,.el-radio") || option;
+    clickElement(clickTarget);
+    if (!option.checked) option.click();
     option.dispatchEvent(new Event("change", { bubbles: true }));
     return "filled";
   }
@@ -3330,6 +3407,7 @@ async function fillControlCore(element, value, overwrite = false) {
       return await chooseControl(element, numericValue) ? "filled" : "failed";
     }
     if (await fillDateLikeControl(element, value)) return "filled";
+    if (isDateControl(element) || element.closest?.(".ant-calendar-picker,.ant-picker")) return "failed";
     if (await chooseRegionControl(element, value)) return "filled";
     return await chooseControl(element, value) ? "filled" : "failed";
   }

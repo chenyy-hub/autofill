@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "简填 Pro - 国企网申本地智能助手",
-  "version": "1.3.1",
+  "version": "1.3.2",
   "description": "100% 本地优先的网申自动填充助手：国企表单深度适配、防乱填核验、灵活教育经历排序、侧边栏交互与后台队列填写",
   "homepage_url": "https://github.com/chenyy-hub/autofill",
   "permissions": ["storage", "activeTab", "tabs", "scripting", "sidePanel", "notifications", "nativeMessaging", "alarms"],

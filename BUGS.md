@@ -17,6 +17,7 @@
 | BUG-011 | v1.3.0 | `sinochem.hotjob.cn`（大易 HotJob / AntD） | `毕业时间*?`、`国籍/地区`、`学习成绩排名` 被误判为 76% 低置信拦截 | `labelOf` 混入 `autocomplete="off/nope"` 且重复拼接 4 次、`normalizeText` 未去掉问号 `?` | v1.3.1 | ✅ 已修复 |
 | BUG-012 | v1.3.0 | `sinochem.hotjob.cn`（大易 HotJob / AntD） | `紧急情况时联系人`、血亲/近姻亲回避、其他部门意愿、招聘途径多选框未命中 | 缺少大易/央企特有问句别名与语义正则 | v1.3.1 | ✅ 已修复 |
 | BUG-013 | v1.3.0 | `sinochem.hotjob.cn`（大易 HotJob / AntD） | `ant-rate` 只读星级/简历完整度控件触发多余 Warning；外语得分/奖励类型/期刊分类/论文作者未识别 | `radioGroups` 未排除 `.ant-rate`，`REPEAT_DEFS` 缺大易子字段别名 | v1.3.1 | ✅ 已修复 |
+| BUG-014 | v1.3.1 | `sinochem.hotjob.cn`（大易 HotJob / AntD v3） | `出生日期*` 日历卡死在 `1990年 1月` 遮挡后续控件；`性别*` 无 `name` 单选组未点选；AntD 下拉框二次点击被切关 | `fillDateLikeControl` 先调 Phoenix 误点 AntD 日历多次、`chooseAntDate` 对中文 `1990年` 返回 `NaN`；`ant-radio-input` 无 `name` 且文字在 `.ant-radio-wrapper`；`openAndDetectPortal` 对 `.ant-select` 二次点击切关 | v1.3.2 | ✅ 已修复 |
 
 ---
 
