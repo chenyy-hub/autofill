@@ -351,8 +351,11 @@ async function runScan(skipAi = false) {
     renderEduPreview();
   }
   if (Array.isArray(res.diagnostics)) {
-    lastDiagnostics = res.diagnostics;
-    renderDiagnostics();
+    const hasFillErrors = lastDiagnostics.some(d => d.severity === "error");
+    if (!hasFillErrors || !skipAi) {
+      lastDiagnostics = res.diagnostics;
+      renderDiagnostics();
+    }
   }
   if (!lastReviewItems.length && Array.isArray(res.previewFields) && res.previewFields.length) {
     lastReviewItems = res.previewFields.map(f => ({
@@ -740,7 +743,8 @@ function renderDiagnostics() {
       dom.placeholder ? `placeholder: "${dom.placeholder}"` : "",
       (dom.name || dom.id) ? `name/id: ${dom.name || "-"} / ${dom.id || "-"}` : "",
       dom.nearestHeading ? `所属区块: ${dom.nearestHeading}` : "",
-      dom.options?.length ? `网页候选项: [${dom.options.slice(0, 8).join(" | ")}]` : ""
+      dom.portalClass ? `展开弹窗: ${dom.portalClass}` : "",
+      dom.options?.length ? `网页候选项: [${dom.options.slice(0, 10).join(" | ")}]` : ""
     ].filter(Boolean).join("\n");
 
     const canQuickBind = (d.code === "NO_ALIAS_MATCH" || d.code === "LOW_CONFIDENCE_GUARD") && dom.extractedLabel;

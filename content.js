@@ -413,8 +413,9 @@ function buildControlDomSnapshot(element) {
   const comp = componentType(element);
   const rawLabel = (labelOf(element) || "").trim().slice(0, 80);
   const tblLabel = (tableCellLabelOf(element) || "").trim().slice(0, 60);
+  const pDebug = lastPortalDebug.get(element);
   const opts = (comp === "select" || comp === "option-group" || comp === "radio" || comp === "checkbox")
-    ? targetOptions(element).slice(0, 15)
+    ? (targetOptions(element).slice(0, 15).length ? targetOptions(element).slice(0, 15) : (pDebug?.sampleOptions || []))
     : [];
   return {
     tag: (element.tagName || "").toLowerCase(),
@@ -428,6 +429,7 @@ function buildControlDomSnapshot(element) {
     className: String(element.className || "").slice(0, 80),
     readOnly: Boolean(element.readOnly),
     nearestHeading: nearestHeadingFor(element),
+    portalClass: pDebug?.portalClass || "",
     options: opts
   };
 }
@@ -2711,10 +2713,93 @@ function regionTokens(value) {
   return [...new Set([source, ...tokens].filter(Boolean))];
 }
 
+const lastPortalDebug = new WeakMap();
+
+function visibleFloatingPortals() {
+  const candidates = new Set();
+  // Direct body children (React/Vue Portals, Beisen styled-components sc-*)
+  [...(document.body?.children || [])].forEach(node => {
+    if (node.tagName === "DIV" || node.tagName === "SECTION" || node.tagName === "UL") {
+      if (isVisible(node)) candidates.add(node);
+    }
+  });
+  queryAllDeep(document, [
+    "[role=dialog]", "[role=listbox]", "[role=menu]",
+    ".phoenix-unmodeled-layer", ".phoenix-popover", ".phoenix-cascader",
+    ".phoenix-select-dropdown", ".phoenix-select__dropdown", ".phoenix-modal",
+    "[class*='phoenix-'][class*='popup']", "[class*='phoenix-'][class*='layer']",
+    "[class*='phoenix-'][class*='dropdown']", "[class*='phoenix-'][class*='modal']",
+    ".ant-modal", ".ant-cascader-menus", ".ant-select-dropdown",
+    ".el-cascader-panel", ".el-select-dropdown", ".el-popper",
+    "[class*='cascader']", "[class*='Cascader']", "[class*='popover']", "[class*='Popover']",
+    "[class*='dropdown']", "[class*='Dropdown']", "[class*='modal']", "[class*='Modal']"
+  ].join(",")).forEach(node => {
+    if (isVisible(node)) candidates.add(node);
+  });
+  return [...candidates];
+}
+
+function snapshotPortalState() {
+  const map = new Map();
+  visibleFloatingPortals().forEach(node => {
+    map.set(node, (node.innerText || "").length);
+  });
+  return map;
+}
+
+function diffOpenedPortal(beforeMap, target) {
+  const after = visibleFloatingPortals();
+  const changed = [];
+  for (const node of after) {
+    if (target && (node.contains(target) || target.contains(node))) continue;
+    const len = (node.innerText || "").trim().length;
+    if (len < 2) continue;
+    const prevLen = beforeMap.get(node);
+    if (prevLen === undefined || Math.abs(len - prevLen) >= 4) {
+      changed.push({ node, len, isNew: prevLen === undefined });
+    }
+  }
+  // Prefer newly appeared smaller/specific portal overlays over huge full-page wrappers
+  changed.sort((a, b) => Number(b.isNew) - Number(a.isNew) || a.len - b.len);
+  return changed[0]?.node || null;
+}
+
+function extractPortalSampleTexts(portal) {
+  if (!portal) return [];
+  return [...new Set(
+    queryAllDeep(portal, "li,[role=option],button,a,span,div")
+      .filter(n => isVisible(n) && n.children.length <= 1)
+      .map(n => (n.innerText || n.textContent || "").trim())
+      .filter(t => t && t.length <= 24)
+  )].slice(0, 14);
+}
+
+async function openAndDetectPortal(target, element) {
+  const before = snapshotPortalState();
+  // Try clicking the wrapper first
+  clickElement(target);
+  await sleep(260);
+  let portal = diffOpenedPortal(before, target);
+  if (!portal && element && element !== target) {
+    clickElement(element);
+    await sleep(260);
+    portal = diffOpenedPortal(before, target);
+  }
+  if (!portal) {
+    // Some Beisen Phoenix selects bind click on the inner arrow/icon or input
+    const trigger = target.querySelector?.("input:not([type=hidden]),[class*='arrow'],[class*='icon'],svg");
+    if (trigger && trigger !== element) {
+      clickElement(trigger);
+      await sleep(260);
+      portal = diffOpenedPortal(before, target);
+    }
+  }
+  return portal;
+}
+
 function regionSteps(value) {
   const source = String(value || "").trim();
   if (!source) return [];
-  // 先按斜杠/横杠/空格拆；如果连写如 "江苏省南京市鼓楼区" 则按行政区划后缀拆
   const sepParts = source.split(/[\/\\\-－—\s,，]+/).map(s => s.trim()).filter(Boolean);
   const rawSteps = sepParts.length > 1
     ? sepParts
@@ -2725,44 +2810,32 @@ function regionSteps(value) {
   });
 }
 
-function regionOverlay(target) {
-  const selectors = [
-    "[role=dialog]",
-    ".phoenix-unmodeled-layer",
-    ".phoenix-popover",
-    ".phoenix-cascader",
-    ".phoenix-select-dropdown",
-    ".phoenix-select__dropdown",
-    "[class*='phoenix-'][class*='popup']",
-    "[class*='phoenix-'][class*='layer']",
-    "[class*='phoenix-'][class*='dropdown']",
-    ".ant-modal",
-    ".ant-cascader-menus",
-    ".el-cascader-panel",
-    "[class*='cascader']",
-    "[class*='Cascader']",
-    "[class*='region']",
-    "[class*='Region']",
-    "[class*='area']",
-    "[class*='Area']"
-  ].join(",");
-  const candidates = queryAllDeep(document, selectors).filter(isVisible);
+function regionOverlay(target, detectedPortal = null) {
+  if (detectedPortal && isVisible(detectedPortal)) return detectedPortal;
   const provinceRe = /北京|上海|天津|重庆|江苏|浙江|广东|山东|四川|湖北|湖南|河南|河北|安徽|福建|陕西|辽宁|黑龙江/;
+  const candidates = visibleFloatingPortals();
   return candidates.find(node => {
+    if (target && (node.contains(target) || target.contains(node))) return false;
     const txt = node.innerText || node.textContent || "";
-    return (/地区|省市|清空已选|确定|确认|搜索|国内|省\/市/.test(txt) || provinceRe.test(txt)) &&
-      (!target || !node.contains(target));
+    return /地区|省市|清空已选|确定|确认|搜索|国内|省\/市|请选择省/.test(txt) || provinceRe.test(txt);
   }) || null;
+}
+
+function leafPreferNodes(nodes) {
+  // 若父容器与子节点文字相同（如 <div class="list"><div>汉族</div></div>），优先选最内层叶子节点，避免点中无事件的父容器
+  return nodes.filter(node => !nodes.some(other => other !== node && node.contains(other) &&
+    normalizeText(other.innerText || other.textContent) === normalizeText(node.innerText || node.textContent)));
 }
 
 function findTextOption(root, values) {
   const wanted = values.map(normalizeText).filter(Boolean);
-  const nodes = queryAllDeep(root, "button,a,label,li,[role=option],[role=radio],span,div")
+  const rawNodes = queryAllDeep(root, "button,a,label,li,[role=option],[role=radio],span,div")
     .filter(node => {
       if (!isVisible(node) || node.children.length > 2) return false;
       const text = normalizeText(node.innerText || node.textContent);
       return text && text.length < 40;
     });
+  const nodes = leafPreferNodes(rawNodes);
   return nodes.find(node => wanted.includes(normalizeText(node.innerText || node.textContent))) ||
     nodes.find(node => wanted.some(value => value.length >= 2 && normalizeText(node.innerText || node.textContent).includes(value)));
 }
@@ -2770,64 +2843,105 @@ function findTextOption(root, values) {
 async function chooseRegionControl(element, value) {
   if (!regionField(element)) return false;
   const target = selectWrapperFor(element) || element;
-  clickElement(target);
-  await sleep(240);
-  const overlay = regionOverlay(target);
-  if (!overlay) return false;
+  const portal = await openAndDetectPortal(target, element);
+  const overlay = regionOverlay(target, portal);
+  if (!overlay) {
+    lastPortalDebug.set(element, { portalClass: "(未检测到弹窗)", sampleOptions: [] });
+    return false;
+  }
 
   const tokens = regionTokens(value);
   const steps = regionSteps(value);
   let selected = false;
   const search = [...overlay.querySelectorAll("input:not([type=hidden])")].find(input =>
     isVisible(input) && !input.readOnly &&
-    /搜索|地区|城市|省|市|请输入/.test(`${input.placeholder || ""}${input.getAttribute("aria-label") || ""}`)
+    /搜索|地区|城市|省|市|区|县|请输入/.test(`${input.placeholder || ""}${input.getAttribute("aria-label") || ""}`)
   );
   if (search) {
-    // 尝试搜索末级城市名或全名
     const queryTerm = steps.length > 1 ? steps[steps.length - 1][0] : value;
     forceNativeValue(search, queryTerm);
-    await sleep(240);
+    await sleep(280);
     const searched = findTextOption(overlay, [...tokens, ...(steps[steps.length - 1] || [])]);
     if (searched) {
       clickElement(searched);
-      await sleep(180);
-      selected = true;
-    }
-  }
-
-  // 逐级级联点选（省 → 市 → 区，适配北森 Phoenix / AntD / Element 地区级联弹窗）
-  if (!selected && steps.length) {
-    for (const variants of steps) {
-      const freshOverlay = regionOverlay(target) || overlay;
-      const option = findTextOption(freshOverlay, variants);
-      if (!option) continue;
-      clickElement(option);
       await sleep(200);
       selected = true;
     }
   }
 
-  const freshOverlay = regionOverlay(target) || overlay;
+  // 逐级级联点选（支持 省→市→区县 及 直辖市 上海市→市辖区/上海市→浦东新区）
+  if (!selected && steps.length) {
+    let lastWasMunicipality = "";
+    for (let sIdx = 0; sIdx < steps.length; sIdx += 1) {
+      const variants = steps[sIdx];
+      let freshOverlay = regionOverlay(target, portal) || overlay;
+      let option = findTextOption(freshOverlay, variants);
+      // 直辖市二级中间层兼容（优先点“市辖区/直辖区”，避免重复点到第1列的同名“上海市”）
+      if (!option && lastWasMunicipality) {
+        const mid = findTextOption(freshOverlay, ["市辖区", "直辖区", "市辖县"]) ||
+          findTextOption(freshOverlay, [`${lastWasMunicipality}城区`, "城区"]);
+        if (mid) {
+          clickElement(mid);
+          await sleep(220);
+          freshOverlay = regionOverlay(target, portal) || overlay;
+          option = findTextOption(freshOverlay, variants);
+        }
+      }
+      if (!option) continue;
+      clickElement(option);
+      await sleep(220);
+      selected = true;
+      const muniMatch = variants.join(" ").match(/北京|上海|天津|重庆/);
+      lastWasMunicipality = muniMatch ? muniMatch[0] : "";
+    }
+  }
+
+  const freshOverlay = regionOverlay(target, portal) || overlay;
   const confirm = findTextOption(freshOverlay, ["确定", "确认", "完成"]);
   if (confirm && selected) {
     clickElement(confirm);
-    await sleep(180);
+    await sleep(200);
   }
   const current = controlCurrentValue(element);
   if (selected && current && !isPlaceholderValue(current)) return true;
+  if (!selected) {
+    lastPortalDebug.set(element, {
+      portalClass: String(overlay.className || overlay.tagName || "").slice(0, 60),
+      sampleOptions: extractPortalSampleTexts(overlay)
+    });
+    document.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true }));
+    await sleep(120);
+  }
   return selected;
 }
 
 async function chooseControl(element, value) {
   const target = selectWrapperFor(element) || element;
-  target.dispatchEvent(new MouseEvent("mousedown", { bubbles: true }));
-  target.click();
-  await sleep(220);
+  const portal = await openAndDetectPortal(target, element);
 
   const exactOnly = isSchoolControl(element);
-  // 第一阶段：先直接查当前已展开下拉列表（避免对 phoenix-select__input--unText 等非搜索型控件盲打字破坏弹窗）
-  let options = optionCandidates(target);
+  const collectOptions = () => {
+    const base = optionCandidates(target);
+    if (!portal || !isVisible(portal)) return leafPreferNodes(base);
+    const fromPortal = queryAllDeep(portal, "li,[role=option],button,a,span,div")
+      .filter(n => isVisible(n) && n.children.length <= 2 && (n.innerText || n.textContent || "").trim().length > 0 && (n.innerText || n.textContent || "").trim().length < 80);
+    return leafPreferNodes([...new Set([...base, ...fromPortal])]);
+  };
+
+  let options = collectOptions();
   let option = bestOption(options, value, exactOnly);
+
+  // 若未命中且弹窗内带搜索框（如北森 56 民族/院校搜索弹窗），向弹窗搜索框输入关键词
+  if (!option && portal && isVisible(portal)) {
+    const portalSearch = [...portal.querySelectorAll("input:not([type=hidden])")]
+      .find(inp => isVisible(inp) && !inp.readOnly);
+    if (portalSearch) {
+      setSearchValue(portalSearch, value);
+      await sleep(280);
+      options = collectOptions();
+      option = bestOption(options, value, exactOnly);
+    }
+  }
 
   const input = target.querySelector?.("input:not([type=hidden])") ||
     (element instanceof HTMLInputElement ? element : null);
@@ -2837,19 +2951,24 @@ async function chooseControl(element, value) {
     setSearchValue(input, value);
     await sleep(260);
     for (let attempt = 0; attempt < 5; attempt += 1) {
-      options = optionCandidates(target);
+      options = collectOptions();
       option = bestOption(options, value, exactOnly);
       if (option) break;
       await sleep(160);
     }
   } else if (!option) {
     await sleep(180);
-    options = optionCandidates(target);
+    options = collectOptions();
     option = bestOption(options, value, exactOnly);
   }
 
   if (!option) {
+    lastPortalDebug.set(element, {
+      portalClass: portal ? String(portal.className || portal.tagName || "").slice(0, 60) : "(未检测到弹窗)",
+      sampleOptions: portal ? extractPortalSampleTexts(portal) : options.slice(0, 12).map(o => (o.innerText || o.textContent || "").trim()).filter(Boolean)
+    });
     document.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true }));
+    await sleep(120);
     return false;
   }
   clickElement(clickableOption(option));
@@ -4150,7 +4269,7 @@ async function fillBaseFields(data, customFields, settings, handled, targets, ai
       }
     }
     if (!match) {
-      if (isBlankControl(element) && !(element instanceof HTMLInputElement && element.type === "file")) {
+      if (isBlankControl(element) && !(element instanceof HTMLInputElement && element.type === "file") && !BLACKLIST_CONTROL_RE.test(rawLabel)) {
         const diag = diagnoseUnmatchedControl(element, customFields);
         diagnostics.push(diag);
         markControlVisual(element, "pending");
@@ -4347,7 +4466,7 @@ async function scanCurrentFrame(options = {}) {
     );
     if (isMatched) {
       matchedCount += 1;
-    } else if (!(control instanceof HTMLInputElement && control.type === "file") && diagnostics.length < 80) {
+    } else if (!(control instanceof HTMLInputElement && control.type === "file") && !BLACKLIST_CONTROL_RE.test(pageLabel) && diagnostics.length < 80) {
       if (best && best.confidence >= 58) {
         diagnostics.push({
           uid,
