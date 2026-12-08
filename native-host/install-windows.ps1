@@ -79,16 +79,20 @@ try {
         if (-not (Test-Path ".venv\Scripts\python.exe")) {
             & py -3 -m venv .venv
         }
-        & .\.venv\Scripts\python.exe -m pip install --upgrade pip -q
-        & .\.venv\Scripts\python.exe -m pip install . -q
+        & .\.venv\Scripts\python.exe -m pip install -i https://pypi.tuna.tsinghua.edu.cn/simple --trusted-host pypi.tuna.tsinghua.edu.cn .
+        if ($LASTEXITCODE -ne 0) {
+            & .\.venv\Scripts\python.exe -m pip install .
+        }
         if ($LASTEXITCODE -ne 0) { throw "pip install 执行失败" }
     } elseif (Get-Command python -ErrorAction SilentlyContinue) {
         Write-Host "未检测到 uv，自动使用 python venv + pip 安装依赖..."
         if (-not (Test-Path ".venv\Scripts\python.exe")) {
             & python -m venv .venv
         }
-        & .\.venv\Scripts\python.exe -m pip install --upgrade pip -q
-        & .\.venv\Scripts\python.exe -m pip install . -q
+        & .\.venv\Scripts\python.exe -m pip install -i https://pypi.tuna.tsinghua.edu.cn/simple --trusted-host pypi.tuna.tsinghua.edu.cn .
+        if ($LASTEXITCODE -ne 0) {
+            & .\.venv\Scripts\python.exe -m pip install .
+        }
         if ($LASTEXITCODE -ne 0) { throw "pip install 执行失败" }
     } else {
         throw "未找到 uv 或 Python 3.11+。请先安装 Python 3 或 uv。"
