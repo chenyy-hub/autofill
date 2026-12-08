@@ -1,0 +1,284 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>简填 Pro 侧边栏</title>
+  <link rel="stylesheet" href="sidepanel.css">
+</head>
+<body>
+  <header class="sp-header">
+    <div class="sp-brand-row">
+      <div class="sp-brand">
+        <span class="sp-logo">简</span>
+        <div>
+          <div class="sp-title">简填 Pro</div>
+          <div class="sp-sub" id="spHost">等待网页连接…</div>
+        </div>
+      </div>
+      <div class="sp-head-actions">
+        <button class="ota-reload-chip" id="btnQuickReload" type="button" title="从本地目录一键热重载最新代码（不丢资料）">↻ 重载</button>
+        <button class="privacy-chip" id="privacyBtn" type="button" title="查看本地隐私保护说明">
+          <i></i>纯本地
+        </button>
+        <button class="icon-btn" id="openOptions" type="button" title="打开简历资料管理台">管理台</button>
+      </div>
+    </div>
+
+    <div class="ota-banner hidden" id="otaUpdateBanner">
+      <span id="otaBannerText">检测到本地新版本，点击即可一键热更新</span>
+      <button class="btn-mini ota-go" id="btnBannerReload" type="button">立即重载</button>
+    </div>
+
+    <div class="privacy-drawer hidden" id="privacyDrawer">
+      <strong>零泄露隐私承诺</strong>
+      <p>1. 所有简历、证件号、家庭成员信息 100% 仅保存在本机 Edge 扩展存储，绝不上传任何第三方或牛客服务器。</p>
+      <p>2. 默认纯本地规则引擎离线填写；若你自行配置 AI 接口，也<strong>仅发送网页字段标签名</strong>，绝不发送姓名、手机号、身份证等真实内容。</p>
+    </div>
+
+    <nav class="sp-tabs" role="tablist">
+      <button class="sp-tab active" data-panel="fillPanel" role="tab" aria-selected="true">填表</button>
+      <button class="sp-tab" data-panel="bgPanel" role="tab" aria-selected="false">
+        后台 <span class="tab-badge hidden" id="bgActiveBadge">0</span>
+      </button>
+      <button class="sp-tab" data-panel="quickPanel" role="tab" aria-selected="false">点填</button>
+      <button class="sp-tab" data-panel="diagPanel" role="tab" aria-selected="false">
+        诊断 <span class="tab-badge warn-badge hidden" id="diagBadge">0</span>
+      </button>
+    </nav>
+  </header>
+
+  <main class="sp-main">
+    <!-- TAB 1: 智能填表 -->
+    <section id="fillPanel" class="sp-panel active">
+      <div class="card compact">
+        <div class="card-row">
+          <label class="field-cap" for="spProfile">本次简历版本</label>
+          <span class="pill" id="spAiBadge">纯本地规则</span>
+        </div>
+        <div class="profile-picker">
+          <select id="spProfile" aria-label="简历版本"></select>
+          <button class="btn-mini" id="editResumeBtn" type="button">编辑</button>
+        </div>
+        <div class="meta-line" id="spProfileMeta">加载中…</div>
+      </div>
+
+      <!-- 教育经历灵活策略卡片 -->
+      <div class="card edu-card">
+        <div class="card-row">
+          <span class="card-title">教育经历填写策略</span>
+          <span class="hint-tag hidden" id="eduDetectedTag">已识别页面要求</span>
+        </div>
+        <div class="preset-row" id="eduPresets">
+          <button type="button" class="chip" data-preset="auto">智能自动</button>
+          <button type="button" class="chip" data-preset="desc_no_hs">最高起·不含高中</button>
+          <button type="button" class="chip" data-preset="desc_hs">最高起·含高中</button>
+          <button type="button" class="chip" data-preset="asc_hs">最低起·含高中</button>
+          <button type="button" class="chip" data-preset="only_highest">仅最高学历</button>
+        </div>
+        <div class="two-selects">
+          <label class="mini-field">
+            <span>填写顺序</span>
+            <select id="eduOrder">
+              <option value="auto">自动识别页面提示</option>
+              <option value="desc">最高学历开始（倒序）</option>
+              <option value="asc">最低学历开始（正序）</option>
+              <option value="original">按资料库原序</option>
+            </select>
+          </label>
+          <label class="mini-field">
+            <span>高中阶段</span>
+            <select id="eduHighSchool">
+              <option value="auto">自动识别页面提示</option>
+              <option value="include">包含高中</option>
+              <option value="exclude">不含高中（大学/大专起）</option>
+            </select>
+          </label>
+        </div>
+        <div class="edu-preview" id="eduPreview">正在读取教育经历…</div>
+      </div>
+
+      <!-- 防乱填与国企选项 -->
+      <div class="card compact">
+        <div class="toggle-grid">
+          <label class="toggle-item" title="低置信度字段不盲填，高亮标黄待你确认">
+            <input type="checkbox" id="optStrict" checked>
+            <span>防乱填严格模式</span>
+          </label>
+          <label class="toggle-item" title="国企网申常需填写家庭成员，仅本地规则填写">
+            <input type="checkbox" id="optFamily" checked>
+            <span>国企家庭成员</span>
+          </label>
+          <label class="toggle-item" title="仅在覆盖填写时生效，避免网站自动解析覆盖">
+            <input type="checkbox" id="optUpload">
+            <span>覆盖时传简历附件</span>
+          </label>
+        </div>
+      </div>
+
+      <!-- 主操作按钮 -->
+      <div class="action-stack">
+        <div class="action-primary-row">
+          <button class="btn primary" id="btnSupplement" type="button">
+            <span>补充填写</span>
+            <small>仅填空白 · 安全</small>
+          </button>
+          <button class="btn accent" id="btnBgCurrent" type="button">
+            <span>后台填此页</span>
+            <small>切走标签也能填</small>
+          </button>
+        </div>
+        <div class="action-secondary-row">
+          <button class="btn ghost" id="btnFull" type="button">覆盖填写</button>
+          <button class="btn ghost" id="btnScan" type="button">扫描预览</button>
+          <button class="btn ghost danger" id="btnUndo" type="button" disabled>一键撤销</button>
+        </div>
+      </div>
+
+      <!-- 字段审阅列表 -->
+      <div class="card results-card">
+        <div class="card-row">
+          <span class="card-title">页面字段审阅 <small id="scanMetric" class="metric-muted"></small></span>
+          <button class="link-btn" id="btnClearMarks" type="button">清除高亮</button>
+        </div>
+        <div class="filter-pills" id="resultFilters">
+          <button type="button" class="fpill active" data-filter="all">全部 <b id="cntAll">0</b></button>
+          <button type="button" class="fpill warn" data-filter="pending">待确认 <b id="cntPending">0</b></button>
+          <button type="button" class="fpill ok" data-filter="filled">已填 <b id="cntFilled">0</b></button>
+          <button type="button" class="fpill" data-filter="unmatched">未匹配 <b id="cntUnmatched">0</b></button>
+        </div>
+        <div id="reviewList" class="review-list">
+          <div class="empty-tip">点击「扫描预览」或「补充填写」，这里将列出字段匹配与防乱填拦截详情。</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: 后台队列 -->
+    <section id="bgPanel" class="sp-panel">
+      <div class="card">
+        <div class="card-row">
+          <span class="card-title">多标签页后台批量填写</span>
+          <button class="link-btn" id="refreshTabs" type="button">刷新</button>
+        </div>
+        <p class="card-desc">勾选任意已打开的国企/校招网申标签页，放入后台静默队列，你随时可以切到别的页面处理其他事。</p>
+        <div class="bg-toolbar">
+          <button class="btn-mini" id="selectRecruitTabs" type="button">选中全部网申页</button>
+          <select id="bgMode" class="mini-select" aria-label="后台填写模式">
+            <option value="supplement">补充模式（仅填空白）</option>
+            <option value="full">覆盖模式</option>
+          </select>
+          <label class="inline-check">
+            <input type="checkbox" id="optBgNotify" checked>
+            <span>填完通知</span>
+          </label>
+        </div>
+        <div id="tabPickerList" class="tab-picker-list">
+          <div class="empty-tip">正在读取当前窗口标签页…</div>
+        </div>
+        <button class="btn primary full-width" id="btnStartBatchBg" type="button">
+          加入后台队列开始填写
+        </button>
+      </div>
+
+      <div class="card">
+        <div class="card-row">
+          <span class="card-title">后台任务进度</span>
+          <button class="link-btn" id="btnClearJobs" type="button">清理已完成</button>
+        </div>
+        <div id="bgJobList" class="bg-job-list">
+          <div class="empty-tip">暂无后台任务。你可以从上方批量勾选，或在「智能填表」页点击「后台填此页」。</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: 快捷点填 -->
+    <section id="quickPanel" class="sp-panel">
+      <div class="focus-banner" id="focusBanner">
+        <span class="focus-dot"></span>
+        <span id="focusLabel">先点击网页里的任意输入框，再点下方资料即可一键填入</span>
+      </div>
+      <div class="quick-search-row">
+        <input id="quickSearch" type="search" placeholder="搜索字段名或内容（如：政治面貌、籍贯、学校、父母）">
+      </div>
+      <div class="preset-row" id="quickCats">
+        <button type="button" class="chip active" data-cat="all">全部</button>
+        <button type="button" class="chip" data-cat="basic">基本</button>
+        <button type="button" class="chip" data-cat="soe">国企高频</button>
+        <button type="button" class="chip" data-cat="education">教育</button>
+        <button type="button" class="chip" data-cat="work">实习</button>
+        <button type="button" class="chip" data-cat="family">家庭</button>
+        <button type="button" class="chip" data-cat="custom">自定义</button>
+      </div>
+      <div id="quickFieldList" class="quick-field-list">
+        <div class="empty-tip">加载简历资料中…</div>
+      </div>
+    </section>
+
+    <!-- TAB 4: 诊断与 OTA -->
+    <section id="diagPanel" class="sp-panel">
+      <div class="card">
+        <div class="card-row">
+          <span class="card-title">当前页 Error / Warning 诊断</span>
+          <span class="diag-counts">
+            <span class="pill red" id="diagErrCnt">Err 0</span>
+            <span class="pill yellow" id="diagWarnCnt">Warn 0</span>
+          </span>
+        </div>
+        <p class="card-desc">展示未识别、选项不匹配、防乱填拦截的具体原因（100% 脱敏，不含个人隐私值）。点击条目可在网页高亮定位控件。</p>
+        <div class="diag-actions">
+          <button class="btn primary diag-btn" id="btnCopyDiag" type="button">复制脱敏诊断给 AI</button>
+          <button class="btn ghost diag-btn" id="btnExportDiag" type="button">导出 JSON</button>
+        </div>
+        <div class="filter-pills" id="diagFilters">
+          <button type="button" class="fpill active" data-df="all">全部</button>
+          <button type="button" class="fpill" data-df="error">仅 Error</button>
+          <button type="button" class="fpill warn" data-df="warning">仅 Warning</button>
+        </div>
+        <div id="diagList" class="diag-list">
+          <div class="empty-tip">暂无报错或警告。在网申页执行「扫描预览」或「填写」后，这里会自动捕获所有未识别/失败字段详情。</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-row">
+          <span class="card-title">OTA 引擎与热重载</span>
+          <span class="pill indigo" id="otaVersionTag">内置默认</span>
+        </div>
+        <div class="ota-runtime-row">
+          <span id="otaRuntimeInfo">当前版本 v1.2.1</span>
+          <div class="ota-mini-btns">
+            <button class="btn-mini" id="btnCheckDiskOta" type="button">检查更新</button>
+            <button class="btn-mini ota-go" id="btnTabReload" type="button">一键重载</button>
+          </div>
+        </div>
+        <p class="card-desc">1. 代码更新后直接点「一键重载」，无需打开 Edge 扩展管理页，所有简历资料完整保留。<br>2. 可选填远程 `ota-rules.json` 地址（如 GitHub Raw）在线拉取规则补丁，或直接粘贴下方 JSON 热生效。</p>
+        <div class="ota-url-row">
+          <input id="otaRemoteUrl" type="url" placeholder="可选：远程 ota-rules.json 订阅地址（https://...）">
+          <button class="btn-mini" id="btnFetchRemoteOta" type="button">拉取</button>
+        </div>
+        <textarea id="otaJsonInput" class="ota-textarea" rows="4" placeholder='手动粘贴补丁示例：{"version":"2026.12.08-1","fieldAliases":{"politics":["政治面貌情况"]},"optionSynonyms":[["中共党员","党员(含预备)"]]}'></textarea>
+        <div class="ota-btn-row">
+          <button class="btn primary diag-btn" id="btnApplyOta" type="button">应用 JSON 补丁</button>
+          <button class="btn ghost danger diag-btn" id="btnResetOta" type="button">重置补丁</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-row">
+          <span class="card-title">历史站点诊断记录</span>
+          <div class="diag-head-links">
+            <button class="link-btn" id="btnCopyAllLogs" type="button">复制全部</button>
+            <button class="link-btn" id="btnClearLogs" type="button">清空</button>
+          </div>
+        </div>
+        <div id="diagHistoryList" class="diag-history-list">
+          <div class="empty-tip">尚无历史诊断记录。</div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div id="spToast" class="sp-toast" role="status" aria-live="polite"></div>
+  <script src="sidepanel.js"></script>
+</body>
+</html>

@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <title>国企网申综合测试表单 - 简填 Pro</title>
+  <style>
+    body { font-family: "Microsoft YaHei", sans-serif; padding: 20px; background: #f8fafc; }
+    section { background: #fff; padding: 16px; margin-bottom: 16px; border: 1px solid #e2e8f0; border-radius: 8px; }
+    table { width: 100%; border-collapse: collapse; margin-top: 8px; }
+    th, td { border: 1px solid #cbd5e1; padding: 8px; text-align: left; }
+    th { background: #f1f5f9; width: 150px; }
+    input, select { padding: 5px 8px; width: 220px; }
+  </style>
+</head>
+<body>
+  <h1>某某央企 2027 校园招聘在线网申系统</h1>
+
+  <div class="top-bar">
+    <input type="search" id="siteSearch" placeholder="搜索岗位关键字">
+    <label for="captchaInput">图形验证码</label>
+    <input type="text" id="captchaInput" name="captcha" placeholder="请输入验证码">
+  </div>
+
+  <section id="basicSection">
+    <h2>个人基本信息</h2>
+    <table>
+      <tr>
+        <th>姓名</th><td><input id="f_name" type="text"></td>
+        <th>性别</th><td><select id="f_gender"><option value="">请选择</option><option value="男">男</option><option value="女">女</option></select></td>
+      </tr>
+      <tr>
+        <th>政治面貌</th><td><input id="f_politics" type="text"></td>
+        <th>入党时间</th><td><input id="f_partyDate" type="text"></td>
+      </tr>
+      <tr>
+        <th>籍贯</th><td><input id="f_nativePlace" type="text"></td>
+        <th>生源地</th><td><input id="f_birthplace" type="text"></td>
+      </tr>
+      <tr>
+        <th>手机号</th><td><input id="f_phone" type="text"></td>
+        <th>电子邮箱</th><td><input id="f_email" type="text"></td>
+      </tr>
+      <tr>
+        <th>紧急联系人姓名</th><td><input id="f_ecName" type="text"></td>
+        <th>紧急联系人电话</th><td><input id="f_ecPhone" type="text"></td>
+      </tr>
+      <tr>
+        <th>高考成绩</th><td><input id="f_gaokaoScore" type="text"></td>
+        <th>英语等级</th><td><input id="f_englishLevel" type="text"></td>
+      </tr>
+      <tr>
+        <th>是否服从调剂</th><td><select id="f_adjust"><option value="">请选择</option><option value="是">是</option><option value="否">否</option></select></td>
+        <th>档案所在地</th><td><input id="f_archive" type="text"></td>
+      </tr>
+    </table>
+  </section>
+
+  <section id="eduSection">
+    <h2>教育经历</h2>
+    <p id="eduHintText">填写说明：请从高中阶段开始，按时间顺序由远及近（从低到高）完整填写教育经历。</p>
+    <div id="eduRows">
+      <div class="edu-block" data-row="1">
+        <label>学校名称</label><input class="edu-school" type="text">
+        <label>专业名称</label><input class="edu-major" type="text">
+        <label>学历层次</label><input class="edu-level" type="text">
+        <label>入学时间</label><input class="edu-start" type="text">
+        <label>毕业时间</label><input class="edu-end" type="text">
+      </div>
+    </div>
+    <button type="button" id="addEduBtn">+ 添加教育经历</button>
+  </section>
+
+  <section id="familySection">
+    <h2>主要家庭成员</h2>
+    <table id="familyTable">
+      <thead>
+        <tr>
+          <th>与本人关系</th>
+          <th>成员姓名</th>
+          <th>工作单位</th>
+          <th>职务</th>
+          <th>政治面貌</th>
+          <th>联系电话</th>
+        </tr>
+      </thead>
+      <tbody id="familyBody">
+        <tr>
+          <td><input class="fam-rel" type="text"></td>
+          <td><input class="fam-name" type="text"></td>
+          <td><input class="fam-company" type="text"></td>
+          <td><input class="fam-pos" type="text"></td>
+          <td><input class="fam-pol" type="text"></td>
+          <td><input class="fam-phone" type="text"></td>
+        </tr>
+      </tbody>
+    </table>
+    <button type="button" id="addFamBtn">+ 添加家庭成员</button>
+  </section>
+
+  <script>
+    document.getElementById("addEduBtn").onclick = () => {
+      const tpl = document.querySelector(".edu-block").cloneNode(true);
+      tpl.querySelectorAll("input").forEach(i => i.value = "");
+      document.getElementById("eduRows").appendChild(tpl);
+    };
+    document.getElementById("addFamBtn").onclick = () => {
+      const tpl = document.querySelector("#familyBody tr").cloneNode(true);
+      tpl.querySelectorAll("input").forEach(i => i.value = "");
+      document.getElementById("familyBody").appendChild(tpl);
+    };
+  </script>
+</body>
+</html>

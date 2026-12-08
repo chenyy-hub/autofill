@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body class="popup">
+  <header class="popup-hero">
+    <div class="brand-mark">简</div>
+    <div class="brand-copy">
+      <div class="brand">简填 Pro</div>
+      <div class="sub">纯本地 · 国企深度适配 · 后台填写</div>
+    </div>
+    <span class="local-badge"><i></i>零外发</span>
+  </header>
+
+  <main class="popup-main">
+    <button class="sidepanel-cta" id="openSidePanel" type="button">
+      <div>
+        <strong>打开侧边栏工作台（推荐）</strong>
+        <small>不遮网页 · 逐项核对 · 快捷点填 · 多页后台队列</small>
+      </div>
+      <span class="cta-arrow">→</span>
+    </button>
+
+    <section class="card resume-panel">
+      <div class="section-label">
+        <span>本次简历</span>
+        <span class="site-pill" id="site">识别中</span>
+      </div>
+      <select id="profile" aria-label="本次使用的简历版本"></select>
+      <div class="resume-meta" id="target"></div>
+    </section>
+
+    <section class="card edu-mini-card">
+      <div class="section-label">
+        <span>教育经历策略</span>
+        <small id="eduHintInline">智能识别</small>
+      </div>
+      <div class="edu-chips" id="popupEduChips">
+        <button type="button" class="chip" data-preset="auto">智能自动</button>
+        <button type="button" class="chip" data-preset="desc_no_hs">最高起·无高中</button>
+        <button type="button" class="chip" data-preset="desc_hs">最高起·含高中</button>
+        <button type="button" class="chip" data-preset="asc_hs">最低起·含高中</button>
+      </div>
+    </section>
+
+    <section class="action-panel">
+      <div class="action-grid">
+        <button class="btn primary" id="supplement" type="button">
+          <span>补充填写</span>
+          <small>仅填空白 · 防误覆盖</small>
+        </button>
+        <button class="btn accent" id="bgFill" type="button">
+          <span>后台填写此页</span>
+          <small>切走标签也能跑</small>
+        </button>
+      </div>
+      <div class="action-sub-grid">
+        <button class="btn ghost" id="fill" type="button">覆盖填写</button>
+        <button class="btn ghost" id="scan" type="button">重新扫描</button>
+        <button class="btn ghost danger" id="undo" type="button" disabled>一键撤销</button>
+      </div>
+      <div class="action-foot">
+        <label class="strict-toggle"><input type="checkbox" id="strictMode" checked><span>防乱填严格模式</span></label>
+        <span class="foot-metric">字段 <b id="detected">—</b> · <span class="pill gray" id="apiStatus">纯本地</span></span>
+      </div>
+    </section>
+
+    <section class="card result">
+      <div class="result-head">
+        <strong>最近填充 / 后台状态</strong>
+        <span class="pill gray" id="resultSummary">暂无</span>
+      </div>
+      <div id="results"><div class="muted">点击「补充填写」或「后台填写此页」开始。</div></div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <button class="link" id="manage" type="button">资料与版本</button>
+    <span></span>
+    <button class="link" id="mailTasks" type="button">邮件待办</button>
+    <span></span>
+    <button class="link" id="reloadOta" type="button" title="从本地目录一键热重载扩展">↻ 重载</button>
+    <small id="buildVersion"></small>
+  </footer>
+  <script src="scripts/readme-demo.js"></script>
+  <script src="popup.js"></script>
+</body>
+</html>
