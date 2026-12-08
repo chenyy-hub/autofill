@@ -14,6 +14,9 @@
 | BUG-008 | v1.2.2 | `gangyan.zhiye.com`（北森 Phoenix） | `民族` 下拉弹窗未能选中 | 北森 `sc-*` Portal 弹窗未走 DOM 差分侦测，且点中了包裹父容器而非叶子节点 | v1.2.3 | ✅ 已修复 |
 | BUG-009 | v1.2.3 | `gangyan.zhiye.com`（北森 Phoenix） | `籍贯` / `户口所在地` 双栏地区选择器（`全部省市` + `已选地区 0/1`）点不进去 | 北森双栏地区弹窗需「中间层点文字/右箭头下钻 + 末级点左侧单选圆圈」并校验 `已选地区 1/1` 后再点 `确定` | v1.3.0 | ✅ 已修复 |
 | BUG-010 | v1.2.3 | Windows 邮件待办 | 邮箱连接指引不清，且本机无 `uv` 导致桥接安装脚本报错 | `install-windows.ps1` 强依赖 `uv` 且需手填扩展 ID，缺少 QQ/163/126 预设与授权码指引 | v1.3.0 | ✅ 已修复 |
+| BUG-011 | v1.3.0 | `sinochem.hotjob.cn`（大易 HotJob / AntD） | `毕业时间*?`、`国籍/地区`、`学习成绩排名` 被误判为 76% 低置信拦截 | `labelOf` 混入 `autocomplete="off/nope"` 且重复拼接 4 次、`normalizeText` 未去掉问号 `?` | v1.3.1 | ✅ 已修复 |
+| BUG-012 | v1.3.0 | `sinochem.hotjob.cn`（大易 HotJob / AntD） | `紧急情况时联系人`、血亲/近姻亲回避、其他部门意愿、招聘途径多选框未命中 | 缺少大易/央企特有问句别名与语义正则 | v1.3.1 | ✅ 已修复 |
+| BUG-013 | v1.3.0 | `sinochem.hotjob.cn`（大易 HotJob / AntD） | `ant-rate` 只读星级/简历完整度控件触发多余 Warning；外语得分/奖励类型/期刊分类/论文作者未识别 | `radioGroups` 未排除 `.ant-rate`，`REPEAT_DEFS` 缺大易子字段别名 | v1.3.1 | ✅ 已修复 |
 
 ---
 

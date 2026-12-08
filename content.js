@@ -5,7 +5,7 @@ const FIELD_DEFS = {
   gender: ["性别", "gender", "sex"],
   birthDate: ["出生日期", "出生年月", "出生时间", "生日", "birth date", "birthday"],
   age: ["年龄", "周岁", "age"],
-  nationality: ["国籍（地区）", "国家/地区", "国籍", "nationality"],
+  nationality: ["国籍（地区）", "国籍/地区", "国家/地区", "国籍", "nationality"],
   ethnicity: ["民族", "民 族", "ethnicity"],
   politics: ["政治面貌", "政党", "党派", "political status"],
   partyDate: ["入党时间", "入团时间", "入党/入团时间", "入党日期", "加入党派时间", "党团加入时间"],
@@ -37,9 +37,9 @@ const FIELD_DEFS = {
   specialty: ["个人特长", "特长", "兴趣特长", "爱好特长"],
   identityNumber: ["身份证号码", "居民身份证号", "居民身份证号码", "证件号码", "证件号", "身份证号", "身份证", "id number", "national id"],
   identityType: ["证件类型", "证件类别"],
-  emergencyContactName: ["紧急联系人姓名", "紧急联络人姓名", "紧急联系人", "紧急联络人", "联系人姓名", "emergency contact name", "emergency contact"],
+  emergencyContactName: ["紧急联系人姓名", "紧急联络人姓名", "紧急情况时联系人", "紧急情况联系人", "紧急联系人", "紧急联络人", "联系人姓名", "emergency contact name", "emergency contact"],
   emergencyContactRelation: ["紧急联系人关系", "与紧急联系人关系", "联系人关系", "emergency contact relationship", "emergency relationship"],
-  emergencyContactPhone: ["紧急联系人电话", "紧急联系人手机号", "紧急联络人电话", "紧急联系人手机", "联系人电话", "联系人手机", "emergency contact phone", "emergency phone"],
+  emergencyContactPhone: ["紧急联系人电话", "紧急联系人手机号", "紧急联络人电话", "紧急情况联系电话", "紧急联系人手机", "联系人电话", "联系人手机", "emergency contact phone", "emergency phone"],
   isFreshGraduate: ["是否应届生", "是否应届毕业生", "应届生", "生源类型", "毕业生类型", "是否统招应届"],
   gaokaoScore: ["高考成绩", "高考总分", "高考分数"],
   gaokaoProvince: ["高考省份", "高考所在地", "考生所在地", "生源省份"],
@@ -64,7 +64,7 @@ const FIELD_DEFS = {
   availableDate: ["到岗时间", "可入职时间", "最快入职时间", "入职时间", "available date", "start date"],
   availableDays: ["每周可实习天数", "每周出勤天数", "可实习天数"],
   internshipStartDate: ["最早实习时间", "实习开始时间", "可开始实习时间", "internship start date"],
-  internshipDuration: ["可实习时长", "实习周期", "可连续实习月数", "internship duration"],
+  internshipDuration: ["可实习时长", "实习时长", "实习周期", "可连续实习月数", "internship duration"],
   willingRelocate: ["是否接受调动", "是否接受异地", "是否愿意搬迁", "是否接受外派", "relocate", "relocation"],
   willingAdjust: ["是否服从调剂", "服从调剂", "是否接受调剂", "是否接受岗位调剂", "是否服从工作地点调剂", "是否服从分配", "是否接受工作地点调剂"],
   recruitmentSource: ["如何了解到招聘信息", "如何了解到校招信息", "如何了解到讯飞校招信息", "您是通过什么渠道了解到我们的招聘信息的", "通过什么渠道了解到我们的招聘信息", "通过什么渠道了解到", "什么渠道了解到", "招聘信息来源", "获知渠道", "应聘渠道", "信息来源", "申请渠道", "source of application", "how did you hear about us"],
@@ -80,7 +80,7 @@ const FIELD_DEFS = {
   degree: ["最高学位", "学位名称", "获得学位", "学位"],
   educationType: ["学历类型", "学习形式", "培养方式", "教育类型", "学制类型", "办学形式", "education type", "study mode", "study form"],
   gpa: ["平均绩点", "绩点", "GPA", "平均学分绩点"],
-  rank: ["专业排名", "专业综合排名", "班级排名", "年级排名", "学业排名", "综合排名", "成绩排名", "排名"],
+  rank: ["专业排名", "专业综合排名", "学习成绩排名", "班级排名", "年级排名", "学业排名", "综合排名", "成绩排名", "排名"],
   doubleDegree: ["是否双学位", "双学位", "第二学位", "辅修学位", "dual degree", "double degree"],
   mba: ["是否MBA", "是否为MBA", "MBA项目", "工商管理硕士", "mba"],
   courses: ["主修课程", "专业课程", "核心课程", "课程"],
@@ -172,7 +172,7 @@ const REPEAT_DEFS = [
     fields: {
       language: ["语言类型", "外语语种", "语种", "语言"],
       exam: ["考试类型", "证书", "考试/水平", "等级"],
-      score: ["考试成绩", "分数", "成绩"],
+      score: ["考试成绩", "得分", "分数", "成绩"],
       proficiency: ["掌握程度", "熟练程度", "读写能力"],
       speaking: ["听说能力", "口语能力"],
       writing: ["读写能力", "书写能力"]
@@ -198,7 +198,7 @@ const REPEAT_DEFS = [
     fields: {
       name: ["奖项名称", "奖励名称", "荣誉名称", "获奖项"],
       date: ["获奖时间", "奖励时间", "获奖日期", "award date"],
-      level: ["奖励等级", "奖项级别", "级别"],
+      level: ["奖励等级", "奖励类型", "奖项级别", "级别"],
       issuer: ["颁奖机构", "授予单位", "颁发单位", "issuer"],
       description: ["奖励描述", "奖项描述", "获奖描述", "说明"]
     },
@@ -212,11 +212,11 @@ const REPEAT_DEFS = [
       name: ["论文名称", "专著名称", "名称"],
       date: ["发布时间", "发表时间", "出版时间"],
       journal: ["刊物名称", "期刊名称"],
-      level: ["刊物层级", "期刊级别", "journal level"],
-      authorOrder: ["作者顺序", "作者排名", "author order"],
+      level: ["刊物层级", "期刊分类", "期刊级别", "journal level"],
+      authorOrder: ["作者顺序", "论文作者", "作者排名", "author order"],
       factor: ["影响因子", "impact factor"],
       link: ["论文链接", "DOI", "publication url"],
-      description: ["成果描述", "论文描述", "专著描述", "描述"]
+      description: ["成果描述", "论文描述", "论文详情", "专著描述", "描述"]
     },
     label: record => record.name || "未填写论文"
   },
@@ -283,6 +283,9 @@ const BLACKLIST_CONTROL_RE = /验证码|校验码|图形码|动态码|短信码|
 
 function isBlacklistedControl(element) {
   if (!element) return true;
+  if (element.matches?.(".ant-rate,.ant-rate-disabled,[class*='ant-rate']") || element.closest?.(".ant-rate,.ant-rate-disabled")) {
+    return true;
+  }
   if (element instanceof HTMLInputElement) {
     if (["password", "search", "submit", "button", "reset", "image", "hidden"].includes(element.type)) {
       return true;
@@ -345,10 +348,10 @@ const OPTION_SYNONYM_GROUPS = [
   ["统招", "普通统招", "全国统招", "普通高考", "统招全日制"],
   ["全国普通高等院校全日制", "全日制", "全日制普通高校", "普通全日制", "全日制统招"],
   ["应届毕业生", "应届生", "国内应届生", "统招应届", "是"],
-  ["网络", "官网", "招聘官网", "招聘网站", "企业官网", "互联网", "公众号", "微信公众号", "微信", "牛客", "牛客网", "智联", "BOSS直聘", "前程无忧", "线上", "校园网"],
-  ["介绍", "内推", "内部推荐", "推荐", "朋友推荐", "同学推荐", "老师推荐", "亲友介绍", "熟人介绍"],
-  ["双选会", "招聘会", "校招会", "校园招聘会"],
-  ["宣讲会", "校园宣讲", "宣讲", "空中宣讲"],
+  ["网络", "官网", "招聘官网", "招聘网站", "企业官网", "互联网", "公众号", "微信公众号", "微信", "牛客", "牛客网", "智联", "BOSS直聘", "前程无忧", "线上", "校园网", "中化招聘官网/公众号", "第三方公众号"],
+  ["介绍", "内推", "内部推荐", "推荐", "朋友推荐", "同学推荐", "老师推荐", "亲友介绍", "熟人介绍", "老师或同学推荐", "员工推荐"],
+  ["双选会", "招聘会", "校招会", "校园招聘会", "线下双选会/宣讲会"],
+  ["宣讲会", "校园宣讲", "宣讲", "空中宣讲", "空中宣讲会"],
   ["否", "无", "没有签订", "未签订", "没有", "不涉及", "无竞业"],
   ["是", "有", "签订过", "已签订"]
 ];
@@ -738,7 +741,7 @@ function resolveEducationPlan(rawEducation = [], policyInput = {}, sectionRoot =
 function normalizeText(value) {
   return String(value || "")
     .replace(/[\s\u00a0]+/g, "")
-    .replace(/[＊*：:]/g, "")
+    .replace(/[＊*：:?？]/g, "")
     .toLocaleLowerCase("zh-CN");
 }
 
@@ -838,7 +841,8 @@ function radioGroups(root = document) {
   return queryAllDeep(root, selectors)
     .filter(element =>
       isVisible(element) &&
-      !element.closest("[aria-disabled=true]") &&
+      !element.matches?.(".ant-rate,.ant-rate-disabled") &&
+      !element.closest("[aria-disabled=true],.ant-rate,.ant-rate-disabled") &&
       groupOptionNodes(element).length >= 2
     );
 }
@@ -897,7 +901,17 @@ function precedingLabelText(element, limit = 4) {
     if (pieces.length) break;
     if (controls(parent).length > 1) continue;
   }
-  return pieces.filter(Boolean).join(" ");
+  const deduped = [];
+  const seen = new Set();
+  pieces.forEach(p => {
+    const clean = String(p || "").trim();
+    if (!clean) return;
+    const norm = normalizeText(clean);
+    if (!norm || seen.has(norm)) return;
+    seen.add(norm);
+    deduped.push(clean);
+  });
+  return deduped.join(" ");
 }
 
 function singleFieldTitle(container, element) {
@@ -953,13 +967,15 @@ function labelOf(element) {
       pieces.push(document.querySelector(`label[for="${CSS.escape(id)}"]`)?.innerText);
     } catch {}
   }
+  const acAttr = element.getAttribute("autocomplete");
+  const cleanAc = acAttr && !/^(off|on|nope|false|true|new-password)$/i.test(acAttr.trim()) ? acAttr : "";
   pieces.push(
     element.getAttribute("aria-label"),
     textFromIdList(element.getAttribute("aria-labelledby"), root),
     textFromIdList(element.getAttribute("aria-describedby"), root),
     element.getAttribute("placeholder"),
     element.getAttribute("name"),
-    element.getAttribute("autocomplete"),
+    cleanAc,
     element.getAttribute("title"),
     element.getAttribute("data-field"),
     element.getAttribute("data-field-name"),
@@ -1094,7 +1110,17 @@ function labelOf(element) {
       }
     }
   }
-  return pieces.filter(Boolean).join(" ");
+  const deduped = [];
+  const seen = new Set();
+  pieces.forEach(p => {
+    const clean = String(p || "").trim();
+    if (!clean) return;
+    const norm = normalizeText(clean);
+    if (!norm || seen.has(norm)) return;
+    seen.add(norm);
+    deduped.push(clean);
+  });
+  return deduped.join(" ");
 }
 
 function aliasScore(label, alias) {
@@ -1440,12 +1466,16 @@ function matchControl(element, customFields = []) {
       best = { key, label: match.alias, confidence: match.score };
     }
   });
-  // 国企常见带公司名的问句语义识别（如“您是否有亲属在XX集团及下属公司任职？” / “竞业禁止或知识产权协议”）
+  // 国企常见带公司名的问句语义识别（如“亲属在XX任职/直系血亲/近姻亲” / “竞业协议” / “其他部门职务是否愿意加入” / “何种途径了解到XX招聘”）
   if (!best || best.confidence < 90) {
-    if (/亲属.*?(?:任职|在职|工作|就职|就业|回避)/.test(label)) {
+    if (/亲属.*?(?:任职|在职|工作|就职|就业|回避)|直系血亲|旁系血亲|近姻亲|夫妻关系.*?(?:员工|任职|在岗)/.test(label)) {
       best = { key: "relativesAtCompany", label: "亲属在职情况", confidence: 96 };
     } else if (/竞业(?:禁止|限制)|知识产权.*?协议/.test(label)) {
       best = { key: "nonCompeteAgreement", label: "竞业/知识产权协议", confidence: 95 };
+    } else if (/其他(?:机构|部门|岗位|职位).*?(?:愿意加入|接受|调剂)|未来如有适合职位.*?愿意加入/.test(label)) {
+      best = { key: "willingAdjust", label: "是否服从调剂", confidence: 94 };
+    } else if (/通过(?:何种|什么)(?:途径|渠道)了解到.*?招聘/.test(label)) {
+      best = { key: "recruitmentSource", label: "招聘信息来源", confidence: 94 };
     }
   }
   if (element instanceof HTMLInputElement && element.type === "file") {
@@ -4480,6 +4510,21 @@ async function fillBaseFields(data, customFields, settings, handled, targets, ai
           suggestedValue: typeof value === "object" ? "" : String(value)
         });
       }
+      continue;
+    }
+
+    // 多选框型问答（如大易 HotJob 15 个“通过何种途径了解到招聘信息”checkbox）：仅勾选与资料匹配的选项，其他静默跳过
+    if (element instanceof HTMLInputElement && element.type === "checkbox" && match.key === "recruitmentSource") {
+      const wrapText = (element.closest?.("label")?.innerText || rawLabel || "").trim();
+      if (!optionMatchText(wrapText, String(value))) {
+        handled.add(element);
+        continue;
+      }
+      if (!element.checked) element.click();
+      element.dispatchEvent(new Event("change", { bubbles: true }));
+      claimedSingleValueKeys.add(match.key);
+      markControlHandled(handled, element);
+      items.push({ uid, key: match.key, label: `${match.label}：已勾选`, state: "green", status: "已填写" });
       continue;
     }
 
