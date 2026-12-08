@@ -2840,6 +2840,149 @@ function findTextOption(root, values) {
     nodes.find(node => wanted.some(value => value.length >= 2 && normalizeText(node.innerText || node.textContent).includes(value)));
 }
 
+function isBeisenTwoPaneRegionOverlay(overlay) {
+  if (!overlay) return false;
+  const txt = overlay.innerText || overlay.textContent || "";
+  return /已选地区|全部省市|请在左侧选择地区|清空已选/.test(txt);
+}
+
+function beisenHasSelection(overlay) {
+  if (!overlay) return false;
+  const txt = overlay.innerText || overlay.textContent || "";
+  if (/已选地区\s*[1-9]\d*\s*\//.test(txt)) return true;
+  if (/已选地区\s*0\s*\//.test(txt) || /请在左侧选择地区/.test(txt)) return false;
+  return false;
+}
+
+function findBeisenRegionRow(overlay, variants) {
+  const wanted = variants.map(normalizeText).filter(Boolean);
+  const rawNodes = queryAllDeep(overlay, "li,label,span,div,a,button")
+    .filter(n => {
+      if (!isVisible(n) || n.children.length > 4) return false;
+      const t = normalizeText((n.innerText || n.textContent || "").replace(/[>›»]/g, ""));
+      return t && t.length <= 24;
+    });
+  const leaves = leafPreferNodes(rawNodes);
+  const textNode = leaves.find(n => wanted.includes(normalizeText((n.innerText || n.textContent || "").replace(/[>›»]/g, "")))) ||
+    leaves.find(n => wanted.some(v => v.length >= 2 && normalizeText((n.innerText || n.textContent || "").replace(/[>›»]/g, "")).includes(v)));
+  if (!textNode) return null;
+
+  // 向上最多找 3 层定位整行容器（同时包含左侧圆圈 radio 和右侧箭头 >）
+  let row = textNode;
+  for (let d = 0; d < 3 && row.parentElement && row.parentElement !== overlay; d += 1) {
+    const p = row.parentElement;
+    const pText = normalizeText((p.innerText || p.textContent || "").replace(/[>›»]/g, ""));
+    if (pText.length <= 26) row = p;
+    else break;
+  }
+  const radioNode = row.querySelector?.("input[type=radio],input[type=checkbox],[class*='radio'],[class*='Radio'],[class*='check'],[class*='Check'],[role=radio],[role=checkbox]") ||
+    (row.firstElementChild && row.firstElementChild !== textNode ? row.firstElementChild : null);
+  const arrowNode = row.querySelector?.("[class*='arrow'],[class*='Arrow'],[class*='right'],[class*='next'],[class*='expand'],[class*='icon-right'],svg:last-of-type") ||
+    (row.lastElementChild && row.lastElementChild !== radioNode ? row.lastElementChild : textNode);
+  return { row, textNode, radioNode, arrowNode };
+}
+
+async function chooseBeisenTwoPaneRegion(overlay, element, value) {
+  const steps = regionSteps(value);
+  // 若已有旧残留选择，先不清空，直接选会替换（0/1 单选）
+  let lastWasMunicipality = "";
+
+  // 策略 A：按 省 → 市 → 区县 逐级下钻，中间层点文字/右箭头，末级点左侧单选圆圈
+  if (steps.length) {
+    for (let i = 0; i < steps.length; i += 1) {
+      const variants = steps[i];
+      const isLast = i === steps.length - 1;
+      let match = findBeisenRegionRow(overlay, variants);
+
+      // 直辖市兼容（如 上海市 → 浦东新区 中间可能有 市辖区/直辖区）
+      if (!match && lastWasMunicipality) {
+        const mid = findBeisenRegionRow(overlay, ["市辖区", "直辖区", "市辖县", `${lastWasMunicipality}城区`]);
+        if (mid) {
+          clickElement(mid.arrowNode || mid.textNode);
+          await sleep(280);
+          match = findBeisenRegionRow(overlay, variants);
+        }
+      }
+      if (!match) break;
+
+      if (!isLast) {
+        // 非末级：点文字或右箭头下钻子级（绝不点左侧单选圈）
+        const beforeText = (overlay.innerText || "").slice(0, 400);
+        clickElement(match.textNode);
+        await sleep(260);
+        if ((overlay.innerText || "").slice(0, 400) === beforeText && match.arrowNode && match.arrowNode !== match.textNode) {
+          clickElement(match.arrowNode);
+          await sleep(260);
+        }
+        const muniMatch = variants.join(" ").match(/北京|上海|天津|重庆/);
+        lastWasMunicipality = muniMatch ? muniMatch[0] : "";
+      } else {
+        // 末级：优先点左侧单选圆圈，确认右侧变为「已选地区 1/1」
+        if (match.radioNode) {
+          clickElement(match.radioNode);
+          await sleep(220);
+        }
+        if (!beisenHasSelection(overlay)) {
+          clickElement(match.textNode);
+          await sleep(220);
+        }
+        if (!beisenHasSelection(overlay)) {
+          clickElement(match.row);
+          await sleep(220);
+        }
+      }
+    }
+  }
+
+  // 策略 B：若逐级下钻未变成「已选地区 1/1」，用顶部「搜索」框精准检索末级地名后点单选圆圈
+  if (!beisenHasSelection(overlay)) {
+    const search = [...overlay.querySelectorAll("input:not([type=hidden])")].find(inp =>
+      isVisible(inp) && !inp.readOnly
+    );
+    if (search) {
+      const queryTerm = steps.length ? steps[steps.length - 1][0] : value;
+      setSearchValue(search, queryTerm);
+      await sleep(360);
+      const targetVariants = steps.length ? [...steps[steps.length - 1], value] : [value];
+      const match = findBeisenRegionRow(overlay, targetVariants);
+      if (match) {
+        if (match.radioNode) {
+          clickElement(match.radioNode);
+          await sleep(220);
+        }
+        if (!beisenHasSelection(overlay)) {
+          clickElement(match.textNode);
+          await sleep(220);
+        }
+        if (!beisenHasSelection(overlay)) {
+          clickElement(match.row);
+          await sleep(220);
+        }
+      }
+    }
+  }
+
+  if (beisenHasSelection(overlay)) {
+    const confirm = findTextOption(overlay, ["确定", "确认", "完成"]);
+    if (confirm) {
+      clickElement(confirm);
+      await sleep(220);
+    }
+    return true;
+  }
+
+  // 未能选中则优雅关闭弹窗，避免遮挡页面
+  lastPortalDebug.set(element, {
+    portalClass: `beisen-two-pane (${String(overlay.className || "").slice(0, 40)})`,
+    sampleOptions: extractPortalSampleTexts(overlay)
+  });
+  const cancel = findTextOption(overlay, ["取消"]);
+  if (cancel) clickElement(cancel);
+  else document.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true }));
+  await sleep(160);
+  return false;
+}
+
 async function chooseRegionControl(element, value) {
   if (!regionField(element)) return false;
   const target = selectWrapperFor(element) || element;
@@ -2848,6 +2991,11 @@ async function chooseRegionControl(element, value) {
   if (!overlay) {
     lastPortalDebug.set(element, { portalClass: "(未检测到弹窗)", sampleOptions: [] });
     return false;
+  }
+
+  // 北森双栏地区选择弹窗专项通道（左侧 全部省市 + 单选圆圈/右箭头，右侧 已选地区 0/1 + 确定）
+  if (isBeisenTwoPaneRegionOverlay(overlay)) {
+    return await chooseBeisenTwoPaneRegion(overlay, element, value);
   }
 
   const tokens = regionTokens(value);

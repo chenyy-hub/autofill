@@ -265,6 +265,21 @@
 
       <div class="card">
         <div class="card-row">
+          <span class="card-title">Bug 记录本 <small id="bugCountTag" class="metric-muted"></small></span>
+          <div class="diag-head-links">
+            <button class="link-btn" id="btnAddAllBugs" type="button">全记入</button>
+            <button class="link-btn" id="btnCopyBugsMd" type="button">导出MD给AI</button>
+            <button class="link-btn" id="btnClearFixedBugs" type="button">清已修</button>
+          </div>
+        </div>
+        <p class="card-desc">把遇到填不上的站点/字段存为 Bug 记录（100% 脱敏），攒一起导出 Markdown 发给 AI 批量修复。</p>
+        <div id="bugTrackerList" class="diag-history-list">
+          <div class="empty-tip">暂无 Bug 记录。可在上方诊断条目中点「记入 Bug」。</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-row">
           <span class="card-title">历史站点诊断记录</span>
           <div class="diag-head-links">
             <button class="link-btn" id="btnCopyAllLogs" type="button">复制全部</button>

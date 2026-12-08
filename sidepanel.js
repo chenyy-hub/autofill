@@ -85,7 +85,7 @@ async function loadStore() {
   storeData = await chrome.storage.local.get([
     "personal", "education", "family", "projects", "awards", "languages", "skills",
     "certificates", "customFields", "profiles", "activeProfileId", "settings", "bgFillJobs",
-    "otaRules", "diagnosticLogs", "otaRemoteUrl", "otaLastReloadAt"
+    "otaRules", "diagnosticLogs", "bugRecords", "otaRemoteUrl", "otaLastReloadAt"
   ]);
   const settings = storeData.settings || {};
   eduPolicy = {
@@ -123,6 +123,7 @@ async function loadStore() {
   renderBgJobs(storeData.bgFillJobs || []);
   renderOtaStatus(storeData.otaRules);
   renderDiagHistory(storeData.diagnosticLogs || []);
+  renderBugTracker(storeData.bugRecords || []);
   const defaultOtaUrl = "https://raw.githubusercontent.com/chenyy-hub/autofill/main/ota-rules.json";
   if ($("#otaRemoteUrl")) {
     $("#otaRemoteUrl").value = storeData.otaRemoteUrl || defaultOtaUrl;
@@ -752,7 +753,10 @@ function renderDiagnostics() {
       <div class="diag-card ${isErr ? "is-error" : ""}" data-uid="${esc(d.uid || "")}">
         <div class="diag-card-head">
           <span class="pill ${isErr ? "red" : "yellow"}">${isErr ? "ERROR" : "WARN"}</span>
-          <span class="diag-code">${esc(d.code || "DIAG")}</span>
+          <div style="display:flex;align-items:center;gap:5px;" data-stop="1">
+            <span class="diag-code">${esc(d.code || "DIAG")}</span>
+            <button type="button" class="link-btn" data-save-bug="${idx}" title="保存到 Bug 记录本方便后续统一修复">记入Bug</button>
+          </div>
         </div>
         <div class="diag-title">${esc(d.title || "")}</div>
         <div class="diag-reason">${esc(d.reason || "")}</div>
@@ -774,6 +778,15 @@ function renderDiagnostics() {
       if (!uid || !activeTab?.id) return;
       const res = await sendToTab(activeTab.id, { type: "HIGHLIGHT_FIELD", uid });
       if (!res?.ok) showToast(res?.error || "未能定位该控件", "err");
+    });
+  });
+
+  box.querySelectorAll("[data-save-bug]").forEach(btn => {
+    btn.addEventListener("click", async e => {
+      e.stopPropagation();
+      const d = list[Number(btn.dataset.saveBug)];
+      if (!d) return;
+      await addDiagnosticsToBugTracker([d]);
     });
   });
 
@@ -799,6 +812,90 @@ function renderDiagnostics() {
         await runScan(true);
       }
     });
+  });
+}
+
+// === Persistent Bug Tracker ===
+async function addDiagnosticsToBugTracker(diags = []) {
+  if (!diags.length) return showToast("当前没有可记录的报错或警告");
+  const { bugRecords = [] } = await chrome.storage.local.get(["bugRecords"]);
+  const host = hostOf(activeTab?.url || "");
+  const pageTitle = (activeTab?.title || "").slice(0, 60);
+  const ver = chrome.runtime.getManifest().version;
+  let added = 0;
+  let seq = bugRecords.reduce((max, b) => Math.max(max, Number(b.seq || 0)), 0);
+  const next = [...bugRecords];
+  diags.forEach(d => {
+    const sig = `${host}|${d.code}|${d.dom?.extractedLabel || d.title}`;
+    if (next.some(b => b.sig === sig && b.status === "open")) return;
+    seq += 1;
+    added += 1;
+    next.unshift({
+      id: `BUG-${String(seq).padStart(3, "0")}`,
+      seq,
+      sig,
+      status: "open",
+      version: ver,
+      time: new Date().toLocaleString(),
+      host,
+      pageTitle,
+      severity: d.severity || "warning",
+      code: d.code || "DIAG",
+      title: d.title || "",
+      reason: d.reason || "",
+      dom: d.dom || {}
+    });
+  });
+  const trimmed = next.slice(0, 100);
+  await chrome.storage.local.set({ bugRecords: trimmed });
+  renderBugTracker(trimmed);
+  showToast(added ? `已记入 ${added} 条 Bug 记录` : "这些条目已在待修复 Bug 记录本中", "ok");
+}
+
+function renderBugTracker(records = []) {
+  const box = $("#bugTrackerList");
+  const cntTag = $("#bugCountTag");
+  if (!box) return;
+  const openCnt = records.filter(r => r.status === "open").length;
+  if (cntTag) cntTag.textContent = records.length ? `(待修 ${openCnt} / 共 ${records.length})` : "";
+  if (!records.length) {
+    box.innerHTML = `<div class="empty-tip">暂无 Bug 记录。可在上方诊断条目中点「记入 Bug」。</div>`;
+    return;
+  }
+  box.innerHTML = records.map(r => `
+    <div class="diag-hist-item">
+      <div class="diag-hist-info">
+        <div class="diag-hist-host" title="${esc(r.title)}">
+          <span class="pill ${r.status === "open" ? (r.severity === "error" ? "red" : "yellow") : "green"}">${r.status === "open" ? "待修" : "已修"}</span>
+          ${esc(r.id)} · ${esc(r.host)}
+        </div>
+        <div class="diag-hist-meta">${esc(r.title)} (${esc(r.code)}) · v${esc(r.version)}</div>
+      </div>
+      <div style="display:flex;gap:6px;flex-shrink:0;">
+        <button class="link-btn" type="button" data-toggle-bug="${esc(r.id)}">${r.status === "open" ? "标已修" : "重开"}</button>
+        <button class="link-btn" type="button" data-del-bug="${esc(r.id)}" style="color:var(--red);">删</button>
+      </div>
+    </div>
+  `).join("");
+
+  box.querySelectorAll("[data-toggle-bug]").forEach(btn => {
+    btn.onclick = async () => {
+      const { bugRecords = [] } = await chrome.storage.local.get(["bugRecords"]);
+      const updated = bugRecords.map(r => r.id === btn.dataset.toggleBug
+        ? { ...r, status: r.status === "open" ? "fixed" : "open" }
+        : r
+      );
+      await chrome.storage.local.set({ bugRecords: updated });
+      renderBugTracker(updated);
+    };
+  });
+  box.querySelectorAll("[data-del-bug]").forEach(btn => {
+    btn.onclick = async () => {
+      const { bugRecords = [] } = await chrome.storage.local.get(["bugRecords"]);
+      const updated = bugRecords.filter(r => r.id !== btn.dataset.delBug);
+      await chrome.storage.local.set({ bugRecords: updated });
+      renderBugTracker(updated);
+    };
   });
 }
 
@@ -1075,6 +1172,35 @@ function bindEvents() {
     showToast(`已复制全部 ${logs.length} 个站点的脱敏诊断汇总`, "ok");
   };
 
+  $("#btnAddAllBugs").onclick = () => addDiagnosticsToBugTracker(lastDiagnostics);
+  $("#btnCopyBugsMd").onclick = async () => {
+    const { bugRecords = [] } = await chrome.storage.local.get(["bugRecords"]);
+    const openBugs = bugRecords.filter(b => b.status === "open");
+    const target = openBugs.length ? openBugs : bugRecords;
+    if (!target.length) return showToast("Bug 记录本为空");
+    const md = [
+      `# 简填 Pro 待修复 Bug 清单（共 ${target.length} 条，100% 脱敏）`,
+      "",
+      ...target.map(b => [
+        `### ${b.id} [${b.severity.toUpperCase()}] ${b.host} - ${b.title}`,
+        `- **版本/时间**：v${b.version} · ${b.time}`,
+        `- **错误码**：\`${b.code}\``,
+        `- **原因**：${b.reason}`,
+        `- **DOM**：\`<${b.dom?.tag || "?"}> (${b.dom?.component || "?"})\` 标签=\`${b.dom?.extractedLabel || ""}\` 弹窗=\`${b.dom?.portalClass || ""}\` 候选项=\`${(b.dom?.options || []).slice(0, 10).join(" / ")}\``,
+        ""
+      ].join("\n"))
+    ].join("\n");
+    await navigator.clipboard.writeText(md);
+    showToast(`已复制 ${target.length} 条脱敏 Bug 清单，可直接发给 AI 修复`, "ok");
+  };
+  $("#btnClearFixedBugs").onclick = async () => {
+    const { bugRecords = [] } = await chrome.storage.local.get(["bugRecords"]);
+    const kept = bugRecords.filter(b => b.status === "open");
+    await chrome.storage.local.set({ bugRecords: kept });
+    renderBugTracker(kept);
+    showToast("已清理所有标记为「已修」的 Bug 记录");
+  };
+
   $("#btnClearLogs").onclick = async () => {
     const res = await chrome.runtime.sendMessage({ type: "CLEAR_DIAGNOSTIC_LOGS" });
     renderDiagHistory(res?.logs || []);
@@ -1086,6 +1212,7 @@ function bindEvents() {
     if (area !== "local") return;
     if (changes.bgFillJobs) renderBgJobs(changes.bgFillJobs.newValue || []);
     if (changes.diagnosticLogs) renderDiagHistory(changes.diagnosticLogs.newValue || []);
+    if (changes.bugRecords) renderBugTracker(changes.bugRecords.newValue || []);
     if (changes.otaRules) renderOtaStatus(changes.otaRules.newValue);
     if (changes.personal || changes.education || changes.family || changes.profiles || changes.customFields) {
       loadStore();

@@ -201,12 +201,26 @@
   <div class="settings-group" role="presentation">邮箱与同步</div>
 <div class="surface settings-card">
     <div class="surface-head">
-      <div><h2>126 / 163 IMAP</h2></div>
+      <div>
+        <h2>邮箱连接向导（QQ / 163 / 126 / Outlook）</h2>
+        <p>只需 3 步：① 安装本机邮件桥接 → ② 选常用邮箱并填「客户端授权码」 → ③ 在上方配置至少一个 AI 模型，点「保存并测试连接」</p>
+      </div>
+      <button class="btn secondary" id="testMailFromSettings" type="button">测试桥接连接</button>
+    </div>
+    <div class="mail-provider-presets" id="mailProviderPresets" style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px;">
+      <button type="button" class="btn ghost small" data-mail-preset="qq">QQ 邮箱</button>
+      <button type="button" class="btn ghost small" data-mail-preset="163">网易 163</button>
+      <button type="button" class="btn ghost small" data-mail-preset="126">网易 126</button>
+      <button type="button" class="btn ghost small" data-mail-preset="outlook">Outlook / Hotmail</button>
+      <button type="button" class="btn ghost small" data-mail-preset="gmail">Gmail</button>
+    </div>
+    <div id="mailGuideTip" style="padding:10px 12px;border-radius:10px;background:#f8fafc;border:1px solid #e2e8f0;font-size:12.5px;color:#334155;margin-bottom:14px;line-height:1.6;">
+      请选择上方你常用的邮箱，自动填充 IMAP 服务器和端口并显示「客户端授权码」获取步骤（注意：授权码不是邮箱网页登录密码）。
     </div>
     <div class="form-grid">
-      <div class="field"><label for="mailAddress">邮箱账号</label><input id="mailAddress" type="email" autocomplete="username" placeholder="填写 126 或 163 邮箱"></div>
-      <div class="field"><label for="mailAuthCode">客户端授权码</label><input id="mailAuthCode" type="text" autocomplete="off" placeholder="非网页登录密码"></div>
-      <div class="field"><label for="mailHost">IMAP 地址</label><input id="mailHost" placeholder="imap.126.com"></div>
+      <div class="field"><label for="mailAddress">邮箱账号</label><input id="mailAddress" type="email" autocomplete="username" placeholder="例如：123456@qq.com 或 xxx@163.com"></div>
+      <div class="field"><label for="mailAuthCode">客户端授权码（非登录密码）</label><input id="mailAuthCode" type="password" autocomplete="off" placeholder="粘贴邮箱生成的 16 位授权码"></div>
+      <div class="field"><label for="mailHost">IMAP 地址</label><input id="mailHost" placeholder="imap.qq.com / imap.163.com"></div>
       <div class="field"><label for="mailPort">SSL 端口</label><input id="mailPort" type="number" min="1" max="65535" value="993"></div>
     </div>
   </div>

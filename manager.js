@@ -2240,6 +2240,79 @@ $("#copyMailInstall").addEventListener("click", async () => {
   setTimeout(() => { $("#copyMailInstall").textContent = "复制"; }, 1200);
 });
 
+const MAIL_PRESETS = {
+  qq: {
+    host: "imap.qq.com",
+    port: 993,
+    guide: "【QQ 邮箱授权码步骤】打开网页版 QQ 邮箱 → 顶部「设置」→「账号」→ 下滑找到「POP3/IMAP/SMTP服务」→ 开启「IMAP/SMTP服务」→ 按提示发短信获取 16 位授权码，粘贴到下方即可。"
+  },
+  "163": {
+    host: "imap.163.com",
+    port: 993,
+    guide: "【网易 163 邮箱授权码步骤】打开网页版 163 邮箱 → 顶部「设置」→「POP3/SMTP/IMAP」→ 开启「IMAP/SMTP服务」→ 点击「新增授权密码」→ 复制生成的授权码粘贴到下方。"
+  },
+  "126": {
+    host: "imap.126.com",
+    port: 993,
+    guide: "【网易 126 邮箱授权码步骤】打开网页版 126 邮箱 → 顶部「设置」→「POP3/SMTP/IMAP」→ 开启「IMAP/SMTP服务」→ 点击「新增授权密码」→ 复制生成的授权码粘贴到下方。"
+  },
+  outlook: {
+    host: "outlook.office365.com",
+    port: 993,
+    guide: "【Outlook / Hotmail】请确保账户已开启 IMAP 访问，若开启了两步验证需在微软账户安全页创建「应用密码」填入授权码框。"
+  },
+  gmail: {
+    host: "imap.gmail.com",
+    port: 993,
+    guide: "【Gmail】请在 Google 账号 → 安全性 → 开启两步验证 → 生成「应用专用密码」粘贴到授权码框（本机需可访问 imap.gmail.com）。"
+  }
+};
+
+$$("[data-mail-preset]").forEach(btn => {
+  btn.addEventListener("click", () => {
+    const preset = MAIL_PRESETS[btn.dataset.mailPreset];
+    if (!preset) return;
+    $("#mailHost").value = preset.host;
+    $("#mailPort").value = preset.port;
+    const tip = $("#mailGuideTip");
+    if (tip) tip.textContent = preset.guide;
+    toast(`已填入 ${btn.textContent} IMAP 配置 (${preset.host}:${preset.port})`, "success");
+  });
+});
+
+$("#mailAddress")?.addEventListener("blur", () => {
+  const addr = ($("#mailAddress").value || "").trim().toLowerCase();
+  const key = addr.endsWith("@qq.com") ? "qq"
+    : addr.endsWith("@163.com") ? "163"
+    : addr.endsWith("@126.com") ? "126"
+    : (addr.endsWith("@outlook.com") || addr.endsWith("@hotmail.com")) ? "outlook"
+    : addr.endsWith("@gmail.com") ? "gmail"
+    : "";
+  if (key && MAIL_PRESETS[key]) {
+    $("#mailHost").value = MAIL_PRESETS[key].host;
+    $("#mailPort").value = MAIL_PRESETS[key].port;
+    const tip = $("#mailGuideTip");
+    if (tip) tip.textContent = MAIL_PRESETS[key].guide;
+  }
+});
+
+$("#testMailFromSettings")?.addEventListener("click", async () => {
+  const btn = $("#testMailFromSettings");
+  btn.disabled = true;
+  btn.textContent = "检测中…";
+  try {
+    const result = await chrome.runtime.sendMessage({ type: "MAIL_PING" });
+    if (result?.ok) {
+      toast(`本机邮件桥接连接成功（v${result.version || "已就绪"}）！填好邮箱授权码并保存后即可同步`, "success");
+    } else {
+      toast(`桥接未接通：${result?.error || "请先运行 native-host/一键安装邮件桥接.bat"}`, "error");
+    }
+  } finally {
+    btn.disabled = false;
+    btn.textContent = "测试桥接连接";
+  }
+});
+
 $("#importLocalConfig").addEventListener("click", async () => {
   const button = $("#importLocalConfig");
   const status = $("#localConfigStatus");
