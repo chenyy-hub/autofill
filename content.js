@@ -34,7 +34,7 @@ const FIELD_DEFS = {
   github: ["GitHub", "github profile", "github url"],
   personalWebsite: ["个人网站", "个人主页", "博客地址", "website", "personal website"],
   portfolioUrl: ["作品集链接", "作品集", "portfolio", "portfolio url"],
-  specialty: ["个人特长", "特长", "兴趣特长", "爱好特长"],
+  specialty: ["个人特长", "特长", "兴趣特长", "爱好特长", "兴趣爱好"],
   identityNumber: ["身份证号码", "居民身份证号", "居民身份证号码", "证件号码", "证件号", "身份证号", "身份证", "id number", "national id"],
   identityType: ["证件类型", "证件类别"],
   emergencyContactName: ["紧急联系人姓名", "紧急联络人姓名", "紧急情况时联系人", "紧急情况联系人", "紧急联系人", "紧急联络人", "联系人姓名", "emergency contact name", "emergency contact"],
@@ -47,7 +47,7 @@ const FIELD_DEFS = {
   englishLevel: ["英语等级", "外语等级", "英语水平", "CET等级", "外语水平等级", "第一外语等级"],
   englishScore: ["英语成绩", "四六级成绩", "六级成绩", "四级成绩", "CET-6成绩", "CET-4成绩", "外语成绩", "英语分数"],
   computerLevel: ["计算机等级", "计算机水平", "计算机证书等级"],
-  studentCadre: ["在校职务", "校内职务", "学生干部", "担任职务", "学生工作", "社团职务"],
+  studentCadre: ["在校职务", "校内职务", "学生干部", "担任职务", "学生工作", "社团职务", "学校社团经历", "社团经历", "在校社团经历"],
   rewardPunishment: ["奖惩情况", "有无奖惩记录", "受过何种奖惩", "处分情况", "有无违规违纪"],
   graduationYear: ["毕业年份", "毕业年度", "预计毕业年份", "届别", "graduation year"],
   graduationDate: ["毕业日期", "毕业时间", "预计毕业时间", "预计毕业日期", "graduation date", "expected graduation date"],
@@ -56,7 +56,7 @@ const FIELD_DEFS = {
   targetIndustry: ["期望行业", "意向行业", "目标行业", "desired industry", "target industry"],
   targetFunction: ["期望职能", "意向职能", "职位类别", "岗位类别", "job function", "job category"],
   expectedCity: ["期望工作地点", "期望工作城市", "意向工作地", "意向城市", "期望城市", "工作地点意向", "其他意向城市"],
-  expectedSalary: ["期望薪资", "期望月薪", "期望年薪", "薪资要求", "税前月薪", "税前年薪", "期望薪酬"],
+  expectedSalary: ["期望薪资", "期望月薪", "期望年薪", "期望年薪（万元）", "期望年薪(万元)", "期望年薪万元", "薪资要求", "税前月薪", "税前年薪", "期望薪酬"],
   jobType: ["岗位类型", "职位类型", "工作类型", "job type"],
   latestCompany: ["最近公司", "当前公司", "现工作单位"],
   currentPosition: ["当前职位", "目前职位", "最近职位", "current position", "current title"],
@@ -66,7 +66,7 @@ const FIELD_DEFS = {
   internshipStartDate: ["最早实习时间", "实习开始时间", "可开始实习时间", "internship start date"],
   internshipDuration: ["可实习时长", "实习时长", "实习周期", "可连续实习月数", "internship duration"],
   willingRelocate: ["是否接受调动", "是否接受异地", "是否愿意搬迁", "是否接受外派", "relocate", "relocation"],
-  willingAdjust: ["是否服从调剂", "服从调剂", "是否接受调剂", "是否接受岗位调剂", "是否服从工作地点调剂", "是否服从分配", "是否接受工作地点调剂"],
+  willingAdjust: ["是否服从调剂", "服从调剂", "是否接受调剂", "是否接受岗位调剂", "是否接受相似性岗位调剂", "相似性岗位调剂", "岗位调剂", "是否服从工作地点调剂", "是否服从分配", "是否接受工作地点调剂"],
   recruitmentSource: ["如何了解到招聘信息", "如何了解到校招信息", "如何了解到讯飞校招信息", "您是通过什么渠道了解到我们的招聘信息的", "通过什么渠道了解到我们的招聘信息", "通过什么渠道了解到", "什么渠道了解到", "招聘信息来源", "获知渠道", "应聘渠道", "信息来源", "申请渠道", "source of application", "how did you hear about us"],
   relativesAtCompany: ["是否有亲属在本公司", "亲属任职情况", "是否有亲属在职", "是否有亲属在公司任职", "亲属回避", "回避关系", "relative employed", "relatives at company"],
   nonCompeteAgreement: ["竞业禁止", "竞业限制", "知识产权方面的协议", "竞业协议", "保密协议", "non-compete"],
@@ -84,8 +84,9 @@ const FIELD_DEFS = {
   doubleDegree: ["是否双学位", "双学位", "第二学位", "辅修学位", "dual degree", "double degree"],
   mba: ["是否MBA", "是否为MBA", "MBA项目", "工商管理硕士", "mba"],
   courses: ["主修课程", "专业课程", "核心课程", "课程"],
-  skillsSummary: ["擅长的开发语言", "开发语言", "专业技能", "技能特长", "计算机技能"],
+  skillsSummary: ["擅长的开发语言", "开发语言", "专业技能", "技能特长", "其他技能特长", "计算机技能"],
   languagesSummary: ["外语能力", "语言能力", "外语水平"],
+  awardsSummary: ["奖项证书", "获奖证书", "荣誉奖项", "所获奖项", "证书奖项", "获奖情况"],
   summary: ["自我评价", "自我描述", "个人评价", "个人总结", "个人简介", "自我介绍"]
 };
 
@@ -138,7 +139,7 @@ const REPEAT_DEFS = [
     titles: ["实习经历", "实习/工作经历", "实习经验", "工作经历", "工作经验", "工作信息", "任职经历", "校外实习或工作经历", "校外实习", "校外工作经历", "work experience", "employment history", "experience", "实习/项目经历", "实习与工作经历", "工作/实习经历", "Internship", "Internships", "Work Experience"],
     anchors: ["公司名称", "企业名称", "单位名称", "实习单位", "任职公司", "公司", "企业", "company", "employer", "organization", "实习公司", "Organization", "Organisation"],
     fields: {
-      company: ["公司名称", "企业名称", "单位名称", "实习单位", "任职公司", "公司", "企业", "company", "employer", "organization", "实习公司", "Organization", "Organisation"],
+      company: ["公司名称", "企业名称", "单位名称", "实习单位", "任职公司", "单位", "公司", "企业", "company", "employer", "organization", "实习公司", "Organization", "Organisation"],
       department: ["所在部门", "部门名称", "任职部门", "实习部门", "部门", "department", "team"],
       position: ["职位名称", "岗位名称", "任职岗位", "担任岗位", "实习岗位", "担任职务", "职位", "岗位", "job title", "title", "position"],
       type: ["工作性质", "经历类型", "实习/全职", "employment type"],
@@ -157,8 +158,8 @@ const REPEAT_DEFS = [
     fields: {
       name: ["项目名称", "课题名称", "实践名称"],
       role: ["项目角色", "担任角色", "项目职位", "实践角色", "职责"],
-      content: ["项目内容", "项目描述", "实践描述", "实践内容", "内容"],
-      duty: ["本人职责", "项目中职责", "主要职责"],
+      content: ["项目内容", "项目描述", "实践描述", "实践内容", "从事内容", "内容"],
+      duty: ["从事内容", "本人职责", "项目中职责", "主要职责", "负责内容"],
       result: ["项目成果", "项目业绩", "成果"],
       link: ["项目链接", "项目地址", "project url", "project link"],
       current: ["至今", "仍在进行", "currently ongoing"]
@@ -258,7 +259,7 @@ const FIELD_CONFLICT_GUARDS = {
   name: /紧急|联系人|联络人|家庭|父母|父亲|母亲|亲属|家属|配偶|证明人|导师|指导|推荐人|公司|企业|单位|学校|院校|专业|学院|院系|项目|奖项|奖励|证书|论文|刊物|课程|银行|开户|职位|岗位|部门|用户名|登录名|账号|昵称|作品/,
   phone: /紧急|联系人|联络人|家庭|父母|父亲|母亲|亲属|证明人|导师|推荐人|单位|公司|座机|固话|传真|区号/,
   email: /证明人|导师|推荐人|紧急|联系人|HR|企业/,
-  school: /学院|院系|专业|证明人|导师|城市|所在地/,
+  school: /学院|院系|专业|证明人|导师|城市|所在地|档案保管|档案存放|人才市场|就业服务中心|社团|活动|职务|干部/,
   college: /学校名称|毕业院校|专业/,
   major: /排名|课程|学院|学校|技能/,
   politics: /父亲|母亲|家庭|亲属|成员|配偶|组织关系/,
@@ -335,8 +336,8 @@ const OPTION_SYNONYM_GROUPS = [
   ["共青团员", "团员", "中国共青团员"],
   ["群众", "普通群众", "普通公民", "无党派群众"],
   ["博士", "博士研究生", "博士学位", "研究生博士", "phd", "doctor"],
-  ["硕士", "硕士研究生", "硕士学位", "研究生硕士", "全日制硕士", "master"],
-  ["本科", "大学本科", "全日制本科", "普通本科", "本科毕业", "学士", "学士学位", "bachelor"],
+  ["硕士", "硕士研究生", "硕士学位", "研究生", "研究生硕士", "全日制硕士", "master"],
+  ["本科", "大学本科", "大学学士", "全日制本科", "普通本科", "本科毕业", "学士", "学士学位", "bachelor"],
   ["大专", "专科", "大学专科", "高职高专", "高职", "associate"],
   ["高中", "普通高中", "高级中学", "中学", "highschool"],
   ["汉族", "汉"],
@@ -662,7 +663,7 @@ function detectEducationPageHints(sectionRoot) {
     if (/最高学历[起开]|从最高学历|按时间倒序|由近及远|从高到低|倒序填写|最新学历在前/.test(text)) {
       order = "desc";
       notes.push("页面要求最高学历开始（倒序）");
-    } else if (/最低学历[起开]|从最低学历|按时间顺序|由远及近|从低到高|正序填写|从高中[阶起开]|从大专[阶起开]|从本科[阶起开]/.test(text)) {
+    } else if (/最低学历[起开]|从最低学历|按时间顺序|由远及近|从低到高|正序填写|(?:从)?高中[阶起开]|从大专[阶起开]|从本科[阶起开]/.test(text)) {
       order = "asc";
       notes.push("页面要求从低到高正序填写");
     }
@@ -906,6 +907,7 @@ function precedingLabelText(element, limit = 4) {
   pieces.forEach(p => {
     const clean = String(p || "").trim();
     if (!clean) return;
+    if (/^(请输入|请选择|请填写|必填项|必填|\*|-|—|\d+字以内)$/.test(clean)) return;
     const norm = normalizeText(clean);
     if (!norm || seen.has(norm)) return;
     seen.add(norm);
@@ -988,11 +990,14 @@ function labelOf(element) {
   }
   const acAttr = element.getAttribute("autocomplete");
   const cleanAc = acAttr && !/^(off|on|nope|false|true|new-password)$/i.test(acAttr.trim()) ? acAttr : "";
+  const cleanId = id && !/^(el-id-\d+-\d+|rc_select_\d+|ant-[a-z0-9_-]+|phoenix-[a-z0-9_-]+|uid-\d+|input-\d+)$/i.test(id.trim()) ? id : "";
+  const rawPh = element.getAttribute("placeholder") || "";
+  const cleanPh = rawPh && !/^(请输入|请选择|请填写|输入|选择|\d+字以内)$/i.test(rawPh.trim()) ? rawPh : "";
   pieces.push(
     element.getAttribute("aria-label"),
     textFromIdList(element.getAttribute("aria-labelledby"), root),
     textFromIdList(element.getAttribute("aria-describedby"), root),
-    element.getAttribute("placeholder"),
+    cleanPh,
     element.getAttribute("name"),
     cleanAc,
     element.getAttribute("title"),
@@ -1007,7 +1012,7 @@ function labelOf(element) {
     element.getAttribute("data-qa"),
     element.getAttribute("data-automation-id"),
     element.getAttribute("formcontrolname"),
-    id
+    cleanId
   );
   const formField = element.closest?.(
     "[data-form-field-i18n-name],[data-form-field-name],[data-form-field-id]"
@@ -1134,6 +1139,7 @@ function labelOf(element) {
   pieces.forEach(p => {
     const clean = String(p || "").trim();
     if (!clean) return;
+    if (/^(请输入|请选择|请填写|必填项|必填|\*|-|—|\d+字以内)$/.test(clean)) return;
     const norm = normalizeText(clean);
     if (!norm || seen.has(norm)) return;
     seen.add(norm);
@@ -1537,6 +1543,7 @@ function matchRepeatControl(element) {
   let best = null;
   REPEAT_DEFS.forEach(definition => {
     Object.entries(definition.fields).forEach(([key, aliases]) => {
+      if (hasFieldConflict(key, label)) return;
       const match = bestAlias(label, aliases);
       if (match && (!best || match.score > best.confidence)) {
         best = { key: `${definition.type}.${key}`, label: match.alias, confidence: match.score };
@@ -1544,6 +1551,13 @@ function matchRepeatControl(element) {
     });
   });
   if (best) return best;
+  const dateRangeHit = bestAlias(label, ["起止时间", "起止年月", "起止日期", "时间段", "起止"]);
+  if (dateRangeHit && dateRangeHit.score >= 82) {
+    return { key: "record.dateRange", label: dateRangeHit.alias, confidence: dateRangeHit.score };
+  }
+  if (element.matches?.(".el-range-input") || element.closest?.(".el-date-editor--daterange,.el-date-editor--monthrange")) {
+    return { key: "record.dateRange", label: "起止时间", confidence: 92 };
+  }
   const dateStart = bestAlias(label, ["开始时间", "起始时间", "入学时间", "入职时间", "开始日期", "就读开始时间"]);
   if (dateStart && dateStart.score >= 82) {
     return { key: "record.start", label: dateStart.alias, confidence: dateStart.score };
@@ -3448,6 +3462,8 @@ function findSection(titles, definition) {
     .filter(element => {
       if (!isVisible(element) || element.children.length > 5) return false;
       if (element.closest("nav,[role=navigation]")) return false;
+      if (element.matches?.(".el-form-item,.ant-form-item,.form-item,.el-form-item__label,.ant-form-item-label") ||
+        element.closest?.(".el-form-item__label,.ant-form-item-label")) return false;
       const aside = element.closest("aside");
       if (aside && aside.querySelectorAll("a,button,[role=button]").length > 1) return false;
       const text = normalizeText(directText(element) || shortText(element));
@@ -3576,13 +3592,13 @@ function findControlByAliases(root, aliases, used = new Set(), key = "") {
 }
 
 function fallbackControlByKey(block, definition, key, used) {
-  const available = controls(block).filter(control => !used.has(control));
+  const available = controls(block).filter(control => !used.has(control) && !isDateControl(control));
   if (!available.length) return null;
   if (key === "description" || key === "content" || key === "duty" || key === "result") {
     return available.find(control => control instanceof HTMLTextAreaElement || control.isContentEditable) || null;
   }
-  // 严禁把姓名/单位/职务/年龄等自由文本字段兜底塞进下拉选择框（如家庭成员“称谓”下拉）
-  if (definition.type === "family") return null;
+  // 严禁把姓名/单位/职务/年龄等自由文本字段兜底塞进下拉选择框（如家庭成员“称谓”下拉）或日期框
+  if (definition.type === "family" || definition.type === "education") return null;
   if (definition.type === "work") {
     const textControls = available.filter(control =>
       !(control instanceof HTMLTextAreaElement) &&
@@ -3630,11 +3646,13 @@ function isDateControl(control) {
   if (!(control instanceof HTMLInputElement)) return false;
   if (control.type === "checkbox" || control.type === "radio" || control.type === "file") return false;
   if (/date|month|time/.test(control.type || "")) return true;
+  if (control.matches?.(".el-range-input")) return true;
   if (control.closest?.([
     ".ant-picker",
     ".ant-calendar-picker",
     ".atsx-calendar-picker",
     ".atsx-date-picker",
+    ".el-date-editor",
     ".throne-biz-date-range-picker-wrapper"
   ].join(","))) return true;
   const explicit = normalizeText(
@@ -3660,6 +3678,7 @@ function dateValueForBoundary(value, boundary, control) {
 
 async function fillWorkByLayout(block, record, overwrite, used) {
   let filled = 0;
+  let skipped = 0;
   const notes = [];
   const diagnostics = [];
   const handledKeys = new Set();
@@ -3692,22 +3711,32 @@ async function fillWorkByLayout(block, record, overwrite, used) {
     }
   }
 
-  const bilibiliResult = await fillBilibiliDateRange(block, record, overwrite, used);
-  const beisenResult = bilibiliResult.handled
+  const elPlusWorkResult = await fillElementPlusDateRange(block, record, overwrite, used);
+  if (elPlusWorkResult.handled) {
+    filled += elPlusWorkResult.filled;
+    skipped += elPlusWorkResult.skipped || 0;
+    notes.push("起止年月（Element Plus）");
+  }
+  const bilibiliResult = elPlusWorkResult.handled
+    ? { handled: false, filled: 0, failed: 0 }
+    : await fillBilibiliDateRange(block, record, overwrite, used);
+  const beisenResult = elPlusWorkResult.handled || bilibiliResult.handled
     ? { handled: false, filled: 0, failed: 0 }
     : await fillBeisenPhoenixDateRange(block, record, overwrite, used);
-  const periodResult = bilibiliResult.handled || beisenResult.handled
+  const periodResult = elPlusWorkResult.handled || bilibiliResult.handled || beisenResult.handled
     ? { handled: false, filled: 0, failed: 0 }
     : await fillAtsxPeriodMonthRange(block, record, overwrite, used);
-  const throneResult = bilibiliResult.handled || beisenResult.handled || periodResult.handled
+  const throneResult = elPlusWorkResult.handled || bilibiliResult.handled || beisenResult.handled || periodResult.handled
     ? { handled: false, filled: 0, failed: 0 }
     : await fillThroneDateRange(block, record, overwrite, used);
-  const atsxResult = bilibiliResult.handled || beisenResult.handled || periodResult.handled || throneResult.handled
+  const atsxResult = elPlusWorkResult.handled || bilibiliResult.handled || beisenResult.handled || periodResult.handled || throneResult.handled
     ? { handled: false, filled: 0, failed: 0 }
     : await fillAtsxDateRange(block, record, overwrite, used);
   let dateFailed = bilibiliResult.failed + beisenResult.failed + periodResult.failed + throneResult.failed + atsxResult.failed;
   let partsResult = { filled: 0, failed: 0, handled: false };
-  if (bilibiliResult.handled) {
+  if (elPlusWorkResult.handled) {
+    // 已由 Element Plus 范围日期通道处理
+  } else if (bilibiliResult.handled) {
     filled += bilibiliResult.filled;
     notes.push("起止年月（B站月份组件）");
   } else if (beisenResult.handled) {
@@ -3727,9 +3756,10 @@ async function fillWorkByLayout(block, record, overwrite, used) {
     filled += partsResult.filled;
     dateFailed += partsResult.failed;
   }
-  if (!bilibiliResult.handled && !beisenResult.handled && !periodResult.handled && !throneResult.handled && !atsxResult.handled && partsResult.handled) {
+  const dateRangeHandled = elPlusWorkResult.handled || bilibiliResult.handled || beisenResult.handled || periodResult.handled || throneResult.handled || atsxResult.handled;
+  if (!dateRangeHandled && partsResult.handled) {
     notes.push("起止年月");
-  } else if (!bilibiliResult.handled && !beisenResult.handled && !periodResult.handled && !throneResult.handled && !atsxResult.handled && !partsResult.handled) {
+  } else if (!dateRangeHandled && !partsResult.handled) {
     if (startControl && record.start && (overwrite || isBlankControl(startControl))) {
       const value = dateValueForBoundary(record.start, "start", startControl);
       const selected = await choosePhoenixMonth(startControl, value);
@@ -3757,10 +3787,12 @@ async function fillWorkByLayout(block, record, overwrite, used) {
       forceNativeValue(textarea, description);
       filled += 1;
       notes.push("实习内容");
+    } else {
+      skipped += 1;
     }
   }
 
-  return { filled, failed: dateFailed, handledKeys, notes, diagnostics };
+  return { filled, skipped, failed: dateFailed, handledKeys, notes, diagnostics };
 }
 
 function recordContainer(anchor, root, anchorControls, definition) {
@@ -3965,9 +3997,43 @@ async function fillYearMonthParts(block, record, overwrite, used) {
   return { filled, failed, handled: true };
 }
 
+async function fillElementPlusDateRange(block, record, overwrite, used) {
+  const rangeEditors = queryAllDeep(block, ".el-date-editor").filter(ed => {
+    const inputs = [...ed.querySelectorAll(".el-range-input")].filter(inp => isVisible(inp) && !used.has(inp));
+    return inputs.length >= 2;
+  });
+  const editor = rangeEditors[0];
+  if (!editor) return { handled: false, filled: 0, skipped: 0 };
+  const inputs = [...editor.querySelectorAll(".el-range-input")].filter(isVisible).slice(0, 2);
+  inputs.forEach(inp => used.add(inp));
+  let filled = 0;
+  let skipped = 0;
+  const pairs = [[inputs[0], record.start, "start"], [inputs[1], record.end, "end"]];
+  for (const [inp, val, boundary] of pairs) {
+    if (!val) continue;
+    if (!overwrite && !isBlankControl(inp)) {
+      skipped += 1;
+      continue;
+    }
+    const snap = captureSnapshot(inp);
+    const formatted = formatDateValue(inp, dateValueForBoundary(val, boundary, inp));
+    forceNativeValue(inp, formatted);
+    await sleep(80);
+    if (String(inp.value || "").trim()) {
+      if (snap) lastFillSnapshots.push(snap);
+      markControlVisual(inp, "filled");
+      filled += 1;
+    }
+  }
+  document.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true }));
+  return { handled: true, filled, skipped };
+}
+
 async function fillDateRange(block, record, overwrite, used) {
   const startAliases = ["开始时间", "起始时间", "入学时间", "就读开始时间", "开始日期", "start date", "from"];
   const endAliases = ["结束时间", "毕业时间", "离职时间", "就读结束时间", "结束日期", "end date", "to"];
+  const elPlusResult = await fillElementPlusDateRange(block, record, overwrite, used);
+  if (elPlusResult.handled) return elPlusResult.filled;
   const bilibiliResult = await fillBilibiliDateRange(block, record, overwrite, used);
   if (bilibiliResult.handled) return bilibiliResult.filled;
   const beisenResult = await fillBeisenPhoenixDateRange(block, record, overwrite, used);
@@ -4084,26 +4150,50 @@ async function fillRecord(block, definition, record, overwrite) {
     };
   }
   let filled = layout.filled;
+  let skipped = layout.skipped || 0;
   if (definition.type !== "work") {
     filled += await fillDateRange(block, record, overwrite, used);
+  }
+  if (definition.type === "projects") {
+    // 大易/Element 常见两列项目表：「项目内容(input)」放项目名 + 「从事内容(textarea)」放项目描述/职责
+    const nameInput = findControlByAliases(block, ["项目名称", "课题名称", "实践名称", "项目内容"], used, "name");
+    const detailTextarea = findControlByAliases(block, ["从事内容", "项目描述", "本人职责", "项目内容"], used, "content");
+    if (nameInput && !(nameInput instanceof HTMLTextAreaElement) && detailTextarea && detailTextarea !== nameInput && record.name) {
+      used.add(nameInput);
+      const st1 = await fillControl(nameInput, record.name, overwrite);
+      if (st1 === "filled") filled += 1;
+      else if (st1 === "skipped") skipped += 1;
+      const desc = recordDescription(record);
+      if (desc) {
+        used.add(detailTextarea);
+        const st2 = await fillControl(detailTextarea, desc, overwrite);
+        if (st2 === "filled") filled += 1;
+        else if (st2 === "skipped") skipped += 1;
+      }
+      layout.handledKeys = new Set(["name", "content", "duty", "result"]);
+    }
   }
   let failed = layout.failed || 0;
   const fieldDiagnostics = [];
   for (const [key, aliases] of Object.entries(definition.fields)) {
     if (layout.handledKeys?.has(key)) continue;
-    const value = definition.type === "education"
+    let value = definition.type === "education"
       ? normalizedEducationChoice(key, record[key])
       : record[key];
     if (value == null || String(value).trim() === "") continue;
     const control = findControlByAliases(block, aliases, used, key) ||
       fallbackControlByKey(block, definition, key, used);
-    if (!control) {
-      failed += 1;
+    if (!control || isDateControl(control)) {
+      if (!control) failed += 1;
       continue;
+    }
+    if (definition.type === "family" && key === "company" && record.position && /职务|职位/.test(labelOf(control))) {
+      value = `${record.company} ${record.position}`.trim();
     }
     used.add(control);
     const status = await fillControl(control, value, overwrite);
     if (status === "filled") filled += 1;
+    else if (status === "skipped") skipped += 1;
     else if (status === "failed" || status === "readonly") {
       failed += 1;
       const uid = assignFieldUid(control);
@@ -4124,7 +4214,7 @@ async function fillRecord(block, definition, record, overwrite) {
     }
   }
   controls(block).forEach(control => used.add(control));
-  return { filled, failed, used, notes: layout.notes, diagnostics: layout.diagnostics, fieldDiagnostics };
+  return { filled, skipped, failed, used, notes: layout.notes, diagnostics: layout.diagnostics, fieldDiagnostics };
 }
 
 function sectionForDefinition(definition) {
@@ -4227,6 +4317,13 @@ async function fillRepeatedSections(store, profile, overwrite, options = {}) {
       await prepareByteDanceInternshipSection(records);
     }
     let root = sectionForDefinition(definition);
+    if (["languages", "skills", "awards", "certificates"].includes(definition.type) && root) {
+      // 防止将基础/其他信息区块中的单行“语言能力/奖项证书/其他技能特长”表单项误当成重复模块
+      const hasTableOrAdd = Boolean(root.querySelector("table") || findSectionAddButtonSafe(root, definition));
+      const rootText = normalizeText(root.innerText || root.textContent || "");
+      const looksLikeBaseInfoBlock = /期望年薪|期望薪资|爱好特长|兴趣爱好|学校社团|计算机水平|手机号码|电子邮箱|身份证/.test(rootText);
+      if (!hasTableOrAdd && (looksLikeBaseInfoBlock || sectionFieldScore(root, definition) < 2)) root = null;
+    }
     if (definition.type === "education") {
       educationPlan = resolveEducationPlan(records, options.educationPolicy || store.settings?.educationPolicy, root);
       records = educationPlan.records;
@@ -4288,10 +4385,10 @@ async function fillRepeatedSections(store, profile, overwrite, options = {}) {
       items.push({
         uid: anchorControl ? assignFieldUid(anchorControl) : "",
         label: `${definition.titles[0]} ${index + 1}：${definition.label(records[index])}${result.notes?.length ? `（兜底：${result.notes.join("、")}）` : ""}${result.diagnostics?.length ? `（诊断：${result.diagnostics.join("、")}）` : ""}`,
-        state: result.failed ? "yellow" : "green",
-        status: result.filled ? "已填写" : "未匹配"
+        state: result.failed ? "yellow" : (result.filled ? "green" : "gray"),
+        status: result.filled ? "已填写" : (result.skipped ? "已有内容" : "未匹配")
       });
-      if (result.filled > 0) {
+      if (result.filled > 0 || (result.skipped || 0) > 0) {
         filledRecordCount += 1;
       } else {
         // 关键刹车：上一条都没填进去，绝不再盲目新增空行！
@@ -4358,12 +4455,17 @@ function highestEducationRecord(education = []) {
   , education[0] || {});
 }
 
-function flattened(personal, education, profile, skills = [], languages = []) {
+function flattened(personal, education, profile, skills = [], languages = [], hobbies = "", awards = [], certificates = []) {
   const firstEducation = highestEducationRecord(education);
   const latestWork = profile?.work?.[0] || {};
   const graduationDate = firstEducation.end || personal.graduationDate || "";
+  const awardsCombined = [
+    ...(Array.isArray(awards) ? awards.map(a => a.name).filter(Boolean) : []),
+    ...(Array.isArray(certificates) ? certificates.map(c => c.name).filter(Boolean) : [])
+  ];
   return {
     ...personal,
+    specialty: personal.specialty || hobbies || "",
     identityType: personal.identityType || (personal.identityNumber ? "居民身份证" : ""),
     city: personal.city || personal.currentCity,
     country: personal.country || personal.nationality,
@@ -4386,6 +4488,7 @@ function flattened(personal, education, profile, skills = [], languages = []) {
     currentDepartment: personal.currentDepartment || latestWork.department || "",
     skillsSummary: skills.map(skill => skill.name).filter(Boolean).join("、"),
     languagesSummary: languages.map(language => language.language || language.exam).filter(Boolean).join("、"),
+    awardsSummary: [...new Set(awardsCombined)].join("、"),
     avatarFile: personal.avatarFile || null,
     resumeAttachment: profile?.resumeFile ||
       (typeof profile?.attachment === "object" ? profile.attachment : null) ||
@@ -4473,7 +4576,7 @@ async function fillBaseFields(data, customFields, settings, handled, targets, ai
     "latestCompany", "currentPosition", "currentDepartment", "availableDate",
     "availableDays", "internshipStartDate", "internshipDuration", "willingRelocate", "willingAdjust",
     "recruitmentSource", "relativesAtCompany", "nonCompeteAgreement", "drivingLicense", "avatarFile",
-    "resumeAttachment", "skillsSummary", "languagesSummary", "summary"
+    "resumeAttachment", "skillsSummary", "languagesSummary", "awardsSummary", "summary"
   ]);
 
   // Label-first pass for Beisen/zhiye/SOE tables: match visible titles then fill the nearest control.
@@ -4722,12 +4825,12 @@ function mergeScanResults(current, frameResults) {
 
 async function scanCurrentFrame(options = {}) {
   const store = await chrome.storage.local.get([
-    "personal", "education", "skills", "languages", "profiles",
+    "personal", "education", "skills", "languages", "awards", "certificates", "hobbies", "profiles",
     "activeProfileId", "settings", "customFields", "otaRules"
   ]);
   applyOtaRules(store.otaRules);
   const profile = (store.profiles || []).find(item => item.id === store.activeProfileId) || store.profiles?.[0];
-  const data = flattened(store.personal || {}, store.education || [], profile, store.skills || [], store.languages || []);
+  const data = flattened(store.personal || {}, store.education || [], profile, store.skills || [], store.languages || [], store.hobbies || "", store.awards || [], store.certificates || []);
   const allControls = fieldTargets();
   const eduDef = REPEAT_DEFS.find(d => d.type === "education");
   const eduRoot = eduDef ? sectionForDefinition(eduDef) : null;
@@ -4811,12 +4914,12 @@ async function fillCurrentFrame(mode = "supplement", options = {}) {
   const jobId = options.jobId || "";
   reportBgProgress(jobId, 12, "读取本地简历资料");
   const store = await chrome.storage.local.get([
-    "personal", "education", "family", "projects", "languages", "skills", "awards", "papers", "certificates", "portfolio",
+    "personal", "education", "family", "projects", "languages", "skills", "awards", "papers", "certificates", "portfolio", "hobbies",
     "profiles", "activeProfileId", "settings", "customFields", "otaRules"
   ]);
   applyOtaRules(store.otaRules);
   const profile = (store.profiles || []).find(item => item.id === store.activeProfileId) || store.profiles?.[0];
-  const data = flattened(store.personal || {}, store.education || [], profile, store.skills || [], store.languages || []);
+  const data = flattened(store.personal || {}, store.education || [], profile, store.skills || [], store.languages || [], store.hobbies || "", store.awards || [], store.certificates || []);
   const overwrite = mode === "full";
   const settings = {
     ...(store.settings || {}),
