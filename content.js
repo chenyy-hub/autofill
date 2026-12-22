@@ -8,7 +8,7 @@ const FIELD_DEFS = {
   nationality: ["国籍（地区）", "国籍/地区", "国家/地区", "国籍", "nationality"],
   ethnicity: ["民族", "民 族", "ethnicity"],
   politics: ["政治面貌", "政党", "党派", "political status"],
-  partyDate: ["入党时间", "入团时间", "入党/入团时间", "入党日期", "加入党派时间", "党团加入时间"],
+  partyDate: ["入党时间", "入团时间", "入党/入团时间", "入党/转正时间", "入党转正时间", "入党日期", "加入党派时间", "党团加入时间"],
   maritalStatus: ["婚姻状况", "婚姻状态", "婚育状况", "婚育情况", "婚否", "marital status"],
   health: ["健康状况", "健康状态", "身体状况"],
   bloodType: ["血型", "blood type"],
@@ -47,12 +47,12 @@ const FIELD_DEFS = {
   englishLevel: ["英语等级", "外语等级", "英语水平", "CET等级", "外语水平等级", "第一外语等级"],
   englishScore: ["英语成绩", "四六级成绩", "六级成绩", "四级成绩", "CET-6成绩", "CET-4成绩", "外语成绩", "英语分数"],
   computerLevel: ["计算机等级", "计算机水平", "计算机证书等级"],
-  studentCadre: ["在校职务", "校内职务", "学生干部", "担任职务", "学生工作", "社团职务", "学校社团经历", "社团经历", "在校社团经历", "校园经历", "在校经历"],
+  studentCadre: ["在校职务", "校内职务", "学生干部", "干部经历", "担任职务", "学生工作", "社团职务", "学校社团经历", "社团经历", "在校社团经历", "校园经历", "在校经历"],
   rewardPunishment: ["奖惩情况", "有无奖惩记录", "受过何种奖惩", "处分情况", "有无违规违纪"],
   graduationYear: ["毕业年份", "毕业年度", "预计毕业年份", "届别", "graduation year"],
   graduationDate: ["毕业日期", "毕业时间", "预计毕业时间", "预计毕业日期", "graduation date", "expected graduation date"],
   overseasExperience: ["是否有海外经历", "海外经历", "留学经历", "是否海外留学", "international experience"],
-  expectedRole: ["期望岗位", "目标岗位", "意向岗位", "申请职位", "应聘岗位", "desired role", "target role"],
+  expectedRole: ["期望岗位", "目标岗位", "意向岗位", "申请职位", "应聘职位", "应聘岗位", "desired role", "target role"],
   targetIndustry: ["期望行业", "意向行业", "目标行业", "desired industry", "target industry"],
   targetFunction: ["期望职能", "意向职能", "职位类别", "岗位类别", "job function", "job category"],
   expectedCity: ["期望工作地点", "期望工作城市", "意向工作地", "意向城市", "期望城市", "工作地点意向", "其他意向城市"],
@@ -63,9 +63,9 @@ const FIELD_DEFS = {
   currentDepartment: ["当前部门", "目前部门", "最近部门", "current department"],
   availableDate: ["到岗时间", "可入职时间", "最快入职时间", "入职时间", "available date", "start date"],
   availableDays: ["每周可实习天数", "每周出勤天数", "可实习天数"],
-  internshipStartDate: ["最早实习时间", "实习开始时间", "可开始实习时间", "internship start date"],
+  internshipStartDate: ["最早实习时间", "实习开始时间", "可开始实习时间", "预计可以开始时间", "预计可开始时间", "internship start date"],
   internshipDuration: ["可实习时长", "实习时长", "实习周期", "可连续实习月数", "internship duration"],
-  willingRelocate: ["是否接受调动", "是否接受异地", "是否愿意搬迁", "是否接受外派", "relocate", "relocation"],
+  willingRelocate: ["是否接受调动", "能否异地工作", "是否接受异地工作", "是否接受异地", "是否愿意搬迁", "是否接受外派", "relocate", "relocation"],
   willingAdjust: ["是否服从调剂", "服从调剂", "是否接受调剂", "是否接受岗位调剂", "是否接受相似性岗位调剂", "相似性岗位调剂", "岗位调剂", "是否服从工作地点调剂", "是否服从分配", "是否接受工作地点调剂"],
   recruitmentSource: ["如何了解到招聘信息", "如何了解到校招信息", "如何了解到讯飞校招信息", "您是通过什么渠道了解到我们的招聘信息的", "通过什么渠道了解到我们的招聘信息", "通过什么渠道了解到", "什么渠道了解到", "招聘信息来源", "获知渠道", "应聘渠道", "信息来源", "申请渠道", "source of application", "how did you hear about us"],
   relativesAtCompany: ["是否有亲属在本公司", "亲属任职情况", "是否有亲属在职", "是否有亲属在公司任职", "亲属回避", "回避关系", "relative employed", "relatives at company"],
@@ -86,7 +86,7 @@ const FIELD_DEFS = {
   courses: ["主修课程", "专业课程", "核心课程", "课程"],
   skillsSummary: ["擅长的开发语言", "开发语言", "其他计算机语言", "计算机语言", "编程语言", "专业技能", "技能特长", "其他技能特长", "计算机技能"],
   languagesSummary: ["外语能力", "语言能力", "外语水平"],
-  awardsSummary: ["奖项证书", "获奖证书", "荣誉奖项", "所获奖项", "证书奖项", "获奖情况", "最高个人荣誉", "个人荣誉", "所获最高奖学金", "最高奖学金"],
+  awardsSummary: ["奖项证书", "获奖证书", "荣誉奖项", "获奖经历", "所获奖项", "证书奖项", "获奖情况", "最高个人荣誉", "个人荣誉", "所获最高奖学金", "最高奖学金"],
   summary: ["自我评价", "自我描述", "个人评价", "个人总结", "个人简介", "自我介绍", "自我简介", "简介"]
 };
 
@@ -278,13 +278,14 @@ const FIELD_CONFLICT_GUARDS = {
   educationLevel: /双学位|学习形式|英语|外语|计算机|奖励|证书|刊物|掌握|熟练/,
   gpa: /排名|高考|英语|四六级/,
   rank: /作者|论文|高考/,
+  company: /规模|性质|人数|行业|类型|简介|地址|地点/,
   position: /月薪|年薪|薪资|薪酬|工资|待遇|福利|证明人/,
   currentPosition: /月薪|年薪|薪资|薪酬|工资|待遇|福利/,
   witness: /是否有|有无/,
   summary: /项目|工作|实习|奖励|获奖|证书|论文|作品|技能|奖惩/
 };
 
-const BLACKLIST_CONTROL_RE = /验证码|校验码|图形码|动态码|短信码|captcha|verify.?code|sms.?code|搜索|查找|筛选|关键字|keyword|search|登录密码|确认密码|新密码|旧密码|password|阅读并同意|同意协议|隐私政策|用户协议|郑重声明|本人承诺|诚信声明|承诺声明|本人保证|声明事项/i;
+const BLACKLIST_CONTROL_RE = /验证码|校验码|图形码|动态码|短信码|captcha|verify.?code|sms.?code|搜索|查找|筛选|关键字|keyword|search|登录密码|确认密码|新密码|旧密码|password|阅读并同意|同意协议|隐私政策|用户协议|郑重声明|本人承诺|诚信声明|承诺声明|本人保证|声明事项|本人已知晓|我已知晓/i;
 
 function isBlacklistedControl(element) {
   if (!element) return true;
@@ -361,8 +362,8 @@ const OPTION_SYNONYM_GROUPS = [
   ["介绍", "内推", "内部推荐", "推荐", "朋友推荐", "同学推荐", "老师推荐", "亲友介绍", "熟人介绍", "老师或同学推荐", "员工推荐"],
   ["双选会", "招聘会", "校招会", "校园招聘会", "线下双选会/宣讲会"],
   ["宣讲会", "校园宣讲", "宣讲", "空中宣讲", "空中宣讲会"],
-  ["否", "无", "没有签订", "未签订", "没有", "不涉及", "无竞业"],
-  ["是", "有", "签订过", "已签订"]
+  ["否", "无", "没有签订", "未签订", "没有", "不涉及", "无竞业", "不能", "不可以", "不愿意", "不接受"],
+  ["是", "有", "签订过", "已签订", "能", "可以", "愿意", "接受"]
 ];
 
 let appliedOtaSignature = "";
@@ -1278,15 +1279,15 @@ function isAnchorNavElement(element) {
 function splitYearMonthMarker(control) {
   if (!control) return "";
   const wrapper = selectWrapperFor(control) || control;
-  const raw = normalizeText([
+  const parts = [
     control.getAttribute?.("placeholder"),
     control.getAttribute?.("aria-label"),
     control.getAttribute?.("title"),
     wrapper.querySelector?.("input:not([type=hidden])")?.getAttribute?.("placeholder"),
     wrapper.querySelector?.(".ant-select-selection-placeholder,.atsx-select-selection__placeholder,.phoenix-select-selection-placeholder,[class*='placeholder'],[class*='Placeholder']")?.textContent
-  ].filter(Boolean).join(" "));
-  if (/^(?:请选择)?年$/.test(raw) || /(^|\s)年(\s|$)/.test(raw)) return "year";
-  if (/^(?:请选择)?月$/.test(raw) || /(^|\s)月(\s|$)/.test(raw)) return "month";
+  ].map(normalizeText).filter(Boolean);
+  if (parts.some(p => /^(?:请选择)?年$/.test(p))) return "year";
+  if (parts.some(p => /^(?:请选择)?月$/.test(p))) return "month";
   return "";
 }
 
@@ -1583,7 +1584,7 @@ function matchControl(element, customFields = []) {
       best = { key: "willingAdjust", label: "是否服从调剂", confidence: 94 };
     } else if (/通过(?:何种|什么)(?:途径|渠道)了解到.*?招聘/.test(label)) {
       best = { key: "recruitmentSource", label: "招聘信息来源", confidence: 94 };
-    } else if (/刑事处罚|行政拘留|违纪违法|组织审查|党纪处分|政务处分|失信联合惩戒|开除职务|劳动纠纷/.test(label)) {
+    } else if (/刑事处罚|行政拘留|违纪违法|犯罪记录|被解雇|辞退经历|组织审查|党纪处分|政务处分|失信联合惩戒|开除职务|劳动纠纷/.test(label)) {
       best = { key: "rewardPunishment", label: "奖惩与合规情况", confidence: 95 };
     } else if (/目前状态|当前状态/.test(label) && /20\d{2}届.*毕业生/.test(label)) {
       best = { key: "graduationYear", label: "届别/目前状态", confidence: 94 };
@@ -1625,14 +1626,19 @@ function matchControl(element, customFields = []) {
 }
 
 function matchRepeatControl(element) {
+  const ymMarker = splitYearMonthMarker(element);
+  if (ymMarker === "year" || ymMarker === "month") {
+    return { key: "record.date", label: ymMarker === "year" ? "年" : "月", confidence: 86 };
+  }
   const label = labelOf(element);
   const fullHint = `${label} ${element.getAttribute?.("placeholder") || ""}`;
   let best = null;
   REPEAT_DEFS.forEach(definition => {
     Object.entries(definition.fields).forEach(([key, aliases]) => {
       if (key !== "name" && hasFieldConflict(key, fullHint)) return;
-      if (definition.type === "languages" && /计算机|编程|开发|程序/.test(fullHint)) return;
-      if (definition.type === "family" && /创业|兼职|实习|工作经历|工作类型|工作描述|工作证明人|项目|支教/.test(fullHint)) return;
+      if (definition.type === "languages" && /计算机|编程|开发|程序|高考|数学|语文|物理|化学|政治|历史|地理|生物|总分|绩点|gpa/i.test(fullHint)) return;
+      if (definition.type === "family" && /创业|兼职|实习|工作经历|工作类型|工作描述|工作证明人|项目|支教|应聘|期望|目标|意向/.test(fullHint)) return;
+      if (definition.type === "work" && key === "description" && /项目描述|项目内容|项目职责/.test(fullHint)) return;
       const match = bestAlias(label, aliases);
       if (match && (!best || match.score > best.confidence)) {
         best = { key: `${definition.type}.${key}`, label: match.alias, confidence: match.score };
@@ -2802,8 +2808,8 @@ function optionScore(text, value) {
   if (wantedPercentile || optionPercentile) {
     return wantedPercentile && wantedPercentile === optionPercentile ? 100 : 0;
   }
-  const yesWords = ["是", "有", "可以", "接受", "愿意", "服从", "同意", "yes", "true", "y"];
-  const noWords = ["否", "无", "不需要", "不接受", "不愿意", "不服从", "不同意", "no", "false", "n"];
+  const yesWords = ["是", "有", "能", "能够", "可以", "接受", "愿意", "服从", "同意", "yes", "true", "y"];
+  const noWords = ["否", "无", "不能", "不可以", "没有", "不需要", "不接受", "不愿意", "不服从", "不同意", "no", "false", "n"];
   const polarity = source => {
     if (noWords.some(word => source === normalizeText(word) || source.includes(normalizeText(word)))) return "no";
     if (yesWords.some(word => source === normalizeText(word) || source.includes(normalizeText(word)))) return "yes";
@@ -2932,7 +2938,9 @@ function visibleFloatingPortals() {
     ".ant-modal", ".ant-cascader-menus", ".ant-select-dropdown",
     ".el-cascader-panel", ".el-select-dropdown", ".el-popper",
     "[class*='cascader']", "[class*='Cascader']", "[class*='popover']", "[class*='Popover']",
-    "[class*='dropdown']", "[class*='Dropdown']", "[class*='modal']", "[class*='Modal']"
+    "[class*='dropdown']", "[class*='Dropdown']", "[class*='modal']", "[class*='Modal']",
+    "[class*='sd-Menu']", "[class*='sd-Select']", "[class*='sd-Popup']", "[class*='sd-Overlay']",
+    "[class*='sd-List']", "[class*='popup']", "[class*='Popup']"
   ].join(",")).forEach(node => {
     if (isVisible(node)) candidates.add(node);
   });
@@ -3714,6 +3722,7 @@ async function fillControlCore(element, value, overwrite = false) {
 
   const choiceWrapper = selectWrapperFor(element);
   const choice = element.getAttribute("role") === "combobox" ||
+    Boolean(splitYearMonthMarker(element)) ||
     (element.readOnly && /请选择|选择/.test(element.placeholder || "")) ||
     Boolean(choiceWrapper);
   if (choice) {
@@ -3747,7 +3756,8 @@ async function fillControlCore(element, value, overwrite = false) {
     if (isDateControl(element) || element.closest?.(".ant-calendar-picker,.ant-picker")) return "failed";
     if (await chooseRegionControl(element, value)) return "filled";
     if (await chooseControl(element, value)) return "filled";
-    if (isEditableCombo && (isEmailLike || isAutoComplete)) {
+    const noPortalOpened = lastPortalDebug.get(element)?.portalClass === "(未检测到弹窗)";
+    if (isEditableCombo && (isEmailLike || isAutoComplete || noPortalOpened)) {
       const fallbackStatus = await fillPlainControl(innerInput, value);
       if (fallbackStatus === "filled") return "filled";
     }
@@ -3785,6 +3795,9 @@ function findSection(titles, definition) {
       node = node.parentElement;
       if (node.matches?.("form,body,html")) continue;
       const count = controls(node).length;
+      if (count === 0 && /blockTitle|section-?title|module-?title|module-?header|card-?header/i.test(String(node.className || ""))) {
+        continue;
+      }
       const fieldScore = sectionFieldScore(node, definition);
       const add = findAddButton(node, definition);
       const hasRecordFields = count >= 2 && count <= 60 && (!definition || fieldScore >= 2);
@@ -3980,10 +3993,11 @@ function isDateControl(control) {
     ".el-date-editor",
     ".throne-biz-date-range-picker-wrapper"
   ].join(","))) return true;
-  const explicit = normalizeText(
-    `${control.placeholder || ""} ${control.getAttribute("aria-label") || ""} ${control.className || ""}`
-  );
-  return /日期|时间|年月|yyyy|mm|date|month|calendar|picker/.test(explicit);
+  // 绝不能对 className 做裸 /mm/ 匹配（会误命中 MokaHR 的 sd-Input-common-input-*！）
+  const phAndAria = normalizeText(`${control.placeholder || ""} ${control.getAttribute("aria-label") || ""}`);
+  if (/日期|时间|年月|yyyy|yy.?mm|mm.?dd|date|month|calendar/.test(phAndAria)) return true;
+  const cls = String(control.className || "");
+  return /(?:date[-_]?picker|month[-_]?picker|calendar[-_]?picker|date[-_]?editor|range[-_]?input|datepicker|timepicker)/i.test(cls);
 }
 
 function dateValueForBoundary(value, boundary, control) {
@@ -4275,7 +4289,8 @@ async function fillYearMonthControl(control, value, overwrite) {
   if (!numericValue) return "empty";
   if (!overwrite && !isBlankControl(control)) return "skipped";
   const choice = Boolean(selectWrapperFor(control)) ||
-    control.getAttribute("role") === "combobox";
+    control.getAttribute("role") === "combobox" ||
+    Boolean(control.readOnly);
   if (!choice) return fillControl(control, numericValue, overwrite);
 
   for (let attempt = 0; attempt < 2; attempt += 1) {
@@ -4662,7 +4677,18 @@ async function clickAddRowOnce(root, definition, prevBlockCount, prevControlCoun
   let nextRoot = root;
   let nextBlocks = recordBlocks(nextRoot, definition);
   let nextControls = controls(nextRoot).length;
-  // 北森 Phoenix 首次点击“添加”后，表单卡片可能渲染在父级兄弟节点中，重新绑定一次 section
+  // 北森 Phoenix / MokaHR 首次点击“添加”后，表单卡片可能渲染在父级兄弟节点中，先查父节点再重新绑定 section
+  if (nextBlocks.length <= prevBlockCount && nextControls <= prevControlCount) {
+    const parent = nextRoot?.parentElement;
+    if (parent && parent !== document.body && !parent.matches?.("form")) {
+      const parentBlocks = recordBlocks(parent, definition);
+      if (parentBlocks.length > prevBlockCount || controls(parent).length > prevControlCount) {
+        nextRoot = parent;
+        nextBlocks = parentBlocks;
+        nextControls = controls(parent).length;
+      }
+    }
+  }
   if (nextBlocks.length <= prevBlockCount && nextControls <= prevControlCount) {
     const rebound = sectionForDefinition(definition);
     if (rebound) {
