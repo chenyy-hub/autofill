@@ -6,6 +6,7 @@ let storeData = {};
 let lastReviewItems = [];
 let lastPendingItems = [];
 let lastDiagnostics = [];
+let lastFillDiagUrl = "";
 let currentFilter = "all";
 let currentDiagFilter = "all";
 let currentQuickCat = "all";
@@ -352,9 +353,10 @@ async function runScan(skipAi = false) {
     renderEduPreview();
   }
   if (Array.isArray(res.diagnostics)) {
-    const hasFillErrors = lastDiagnostics.some(d => d.severity === "error");
-    if (!hasFillErrors || !skipAi) {
+    const sameFilledPage = Boolean(lastFillDiagUrl && activeTab?.url === lastFillDiagUrl && lastDiagnostics.length > 0);
+    if (!skipAi || !sameFilledPage) {
       lastDiagnostics = res.diagnostics;
+      if (!skipAi) lastFillDiagUrl = "";
       renderDiagnostics();
     }
   }
@@ -390,6 +392,7 @@ async function runForegroundFill(mode) {
     lastReviewItems = res.items || [];
     lastPendingItems = res.pendingReview || [];
     lastDiagnostics = res.diagnostics || [];
+    lastFillDiagUrl = activeTab?.url || "";
     if (res.educationPlan) {
       lastScanEduPlan = res.educationPlan;
       renderEduPreview();
@@ -1224,6 +1227,7 @@ function bindEvents() {
     lastReviewItems = [];
     lastPendingItems = [];
     lastDiagnostics = [];
+    lastFillDiagUrl = "";
     await getCurrentTab();
     renderReviewList();
     renderDiagnostics();

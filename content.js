@@ -9,7 +9,7 @@ const FIELD_DEFS = {
   ethnicity: ["民族", "民 族", "ethnicity"],
   politics: ["政治面貌", "政党", "党派", "political status"],
   partyDate: ["入党时间", "入团时间", "入党/入团时间", "入党日期", "加入党派时间", "党团加入时间"],
-  maritalStatus: ["婚姻状况", "婚姻状态", "婚否", "marital status"],
+  maritalStatus: ["婚姻状况", "婚姻状态", "婚育状况", "婚育情况", "婚否", "marital status"],
   health: ["健康状况", "健康状态", "身体状况"],
   bloodType: ["血型", "blood type"],
   height: ["身高", "身高(cm)", "身高cm"],
@@ -20,7 +20,7 @@ const FIELD_DEFS = {
   archiveLocation: ["档案所在地", "人事档案所在地", "档案保管单位", "档案存放地", "档案地址"],
   partyOrgLocation: ["党组织关系所在地", "党组织所在地", "党团组织关系", "组织关系所在地"],
   currentCity: ["所在地点", "所在地", "现居住地", "当前居住城市", "现居城市", "现居地", "居住地"],
-  address: ["通信地址", "通讯地址", "联系地址", "详细地址", "现居住地址", "家庭地址", "家庭住址", "家庭通讯地址"],
+  address: ["目前居住地址", "当前居住地址", "居住地址", "通信地址", "通讯地址", "联系地址", "详细地址", "现居住地址", "家庭地址", "家庭住址", "家庭通讯地址"],
   country: ["国家", "所在国家", "居住国家", "country"],
   province: ["省份", "省/州", "州", "省市", "province", "state"],
   city: ["城市", "市", "居住城市", "city"],
@@ -47,7 +47,7 @@ const FIELD_DEFS = {
   englishLevel: ["英语等级", "外语等级", "英语水平", "CET等级", "外语水平等级", "第一外语等级"],
   englishScore: ["英语成绩", "四六级成绩", "六级成绩", "四级成绩", "CET-6成绩", "CET-4成绩", "外语成绩", "英语分数"],
   computerLevel: ["计算机等级", "计算机水平", "计算机证书等级"],
-  studentCadre: ["在校职务", "校内职务", "学生干部", "担任职务", "学生工作", "社团职务", "学校社团经历", "社团经历", "在校社团经历"],
+  studentCadre: ["在校职务", "校内职务", "学生干部", "担任职务", "学生工作", "社团职务", "学校社团经历", "社团经历", "在校社团经历", "校园经历", "在校经历"],
   rewardPunishment: ["奖惩情况", "有无奖惩记录", "受过何种奖惩", "处分情况", "有无违规违纪"],
   graduationYear: ["毕业年份", "毕业年度", "预计毕业年份", "届别", "graduation year"],
   graduationDate: ["毕业日期", "毕业时间", "预计毕业时间", "预计毕业日期", "graduation date", "expected graduation date"],
@@ -84,10 +84,10 @@ const FIELD_DEFS = {
   doubleDegree: ["是否双学位", "双学位", "第二学位", "辅修学位", "dual degree", "double degree"],
   mba: ["是否MBA", "是否为MBA", "MBA项目", "工商管理硕士", "mba"],
   courses: ["主修课程", "专业课程", "核心课程", "课程"],
-  skillsSummary: ["擅长的开发语言", "开发语言", "专业技能", "技能特长", "其他技能特长", "计算机技能"],
+  skillsSummary: ["擅长的开发语言", "开发语言", "其他计算机语言", "计算机语言", "编程语言", "专业技能", "技能特长", "其他技能特长", "计算机技能"],
   languagesSummary: ["外语能力", "语言能力", "外语水平"],
-  awardsSummary: ["奖项证书", "获奖证书", "荣誉奖项", "所获奖项", "证书奖项", "获奖情况"],
-  summary: ["自我评价", "自我描述", "个人评价", "个人总结", "个人简介", "自我介绍"]
+  awardsSummary: ["奖项证书", "获奖证书", "荣誉奖项", "所获奖项", "证书奖项", "获奖情况", "最高个人荣誉", "个人荣誉", "所获最高奖学金", "最高奖学金"],
+  summary: ["自我评价", "自我描述", "个人评价", "个人总结", "个人简介", "自我介绍", "自我简介", "简介"]
 };
 
 const REPEAT_DEFS = [
@@ -136,17 +136,18 @@ const REPEAT_DEFS = [
   },
   {
     type: "work",
-    titles: ["实习经历", "实习/工作经历", "实习经验", "工作经历", "工作经验", "工作信息", "任职经历", "校外实习或工作经历", "校外实习", "校外工作经历", "work experience", "employment history", "experience", "实习/项目经历", "实习与工作经历", "工作/实习经历", "Internship", "Internships", "Work Experience"],
+    titles: ["实习经历", "工作（实习）经历", "工作(实习)经历", "工作与实习经历", "实习/工作经历", "实习经验", "工作经历", "工作经验", "工作信息", "任职经历", "校外实习或工作经历", "校外实习", "校外工作经历", "work experience", "employment history", "experience", "实习/项目经历", "实习与工作经历", "工作/实习经历", "Internship", "Internships", "Work Experience"],
     anchors: ["公司名称", "企业名称", "单位名称", "实习单位", "任职公司", "公司", "企业", "company", "employer", "organization", "实习公司", "Organization", "Organisation"],
     fields: {
       company: ["公司名称", "企业名称", "单位名称", "实习单位", "任职公司", "单位", "公司", "企业", "company", "employer", "organization", "实习公司", "Organization", "Organisation"],
       department: ["所在部门", "部门名称", "任职部门", "实习部门", "部门", "department", "team"],
-      position: ["职位名称", "岗位名称", "任职岗位", "担任岗位", "实习岗位", "担任职务", "职位", "岗位", "job title", "title", "position"],
-      type: ["工作性质", "经历类型", "实习/全职", "employment type"],
+      position: ["职位名称", "岗位名称", "任职岗位", "担任岗位", "实习岗位", "担任职务", "职务", "职位", "岗位", "job title", "title", "position"],
+      type: ["工作类型", "工作性质", "经历类型", "实习/全职", "employment type"],
       city: ["工作地点", "工作城市", "实习地点", "城市", "location", "city"],
-      salary: ["薪酬/福利", "薪资/福利", "薪酬", "薪资", "月薪", "salary"],
+      salary: ["职位月薪(税前)", "职位月薪（税前）", "职位月薪", "税前月薪", "薪酬/福利", "薪资/福利", "薪酬", "薪资", "月薪", "salary"],
       leaveReason: ["离职原因", "离职理由", "reason for leaving"],
       description: ["工作职责", "工作内容", "实习内容", "工作描述", "职责描述", "经历描述", "内容", "描述", "description", "responsibilities"],
+      hasWitness: ["是否有证明人", "是否有工作证明人", "有无证明人", "是否有实习证明人"],
       hasExperience: ["是否有相关经历", "是否有校外实习或工作经历", "是否有实习经历", "是否有工作经历", "相关经历"]
     },
     label: record => `${record.company || "未填写公司"} / ${record.position || "未填写职位"}`
@@ -157,7 +158,7 @@ const REPEAT_DEFS = [
     anchors: ["项目名称", "课题名称", "实践名称", "project name"],
     fields: {
       name: ["项目名称", "课题名称", "实践名称"],
-      role: ["项目角色", "担任角色", "项目职位", "实践角色", "职责"],
+      role: ["项目角色", "个人角色", "担任角色", "项目职位", "实践角色", "职责"],
       content: ["项目内容", "项目描述", "实践描述", "实践内容", "从事内容", "内容"],
       duty: ["从事内容", "本人职责", "项目中职责", "主要职责", "负责内容"],
       result: ["项目成果", "项目业绩", "成果"],
@@ -198,7 +199,7 @@ const REPEAT_DEFS = [
     anchors: ["奖项名称", "奖励名称", "荣誉名称", "获奖项", "award", "honor"],
     fields: {
       name: ["奖项名称", "奖励名称", "荣誉名称", "获奖项"],
-      date: ["获奖时间", "奖励时间", "获奖日期", "award date"],
+      date: ["获奖时间", "奖励时间", "获奖日期", "奖励取得时间", "获奖取得时间", "award date"],
       level: ["奖励等级", "奖励类型", "奖项级别", "级别"],
       issuer: ["颁奖机构", "授予单位", "颁发单位", "issuer"],
       description: ["奖励描述", "奖项描述", "获奖描述", "说明"]
@@ -208,11 +209,11 @@ const REPEAT_DEFS = [
   {
     type: "papers",
     titles: ["论文/专著", "论文期刊", "论文经历", "学术成果", "publications", "papers"],
-    anchors: ["论文名称", "专著名称", "名称", "publication", "paper"],
+    anchors: ["论文名称", "专著名称", "论文题目", "论著名称", "publication", "paper"],
     fields: {
-      name: ["论文名称", "专著名称", "名称"],
+      name: ["论文名称", "专著名称", "论文题目", "论著名称"],
       date: ["发布时间", "发表时间", "出版时间"],
-      journal: ["刊物名称", "期刊名称"],
+      journal: ["发表期刊名称", "刊物名称", "期刊名称"],
       level: ["刊物层级", "期刊分类", "期刊级别", "journal level"],
       authorOrder: ["作者顺序", "论文作者", "作者排名", "author order"],
       factor: ["影响因子", "impact factor"],
@@ -239,7 +240,7 @@ const REPEAT_DEFS = [
     titles: ["作品集", "个人作品", "作品经历", "portfolio", "work samples"],
     anchors: ["作品名称", "作品标题", "portfolio name", "work sample"],
     fields: {
-      name: ["作品名称", "作品标题", "名称"],
+      name: ["作品名称", "作品标题"],
       type: ["作品类型", "作品类别", "type"],
       link: ["作品链接", "作品地址", "portfolio url", "work sample url"],
       description: ["作品描述", "作品说明", "description"]
@@ -259,13 +260,13 @@ const FIELD_CONFLICT_GUARDS = {
   name: /紧急|联系人|联络人|家庭|父母|父亲|母亲|亲属|家属|配偶|证明人|导师|指导|推荐人|公司|企业|单位|学校|院校|专业|学院|院系|项目|奖项|奖励|证书|论文|刊物|课程|银行|开户|职位|岗位|部门|用户名|登录名|账号|昵称|作品/,
   phone: /紧急|联系人|联络人|家庭|父母|父亲|母亲|亲属|证明人|导师|推荐人|单位|公司|座机|固话|传真|区号/,
   email: /证明人|导师|推荐人|紧急|联系人|HR|企业/,
-  school: /学院|院系|专业|证明人|导师|城市|所在地|档案保管|档案存放|人才市场|就业服务中心|社团|活动|职务|干部/,
+  school: /学院|院系|专业|证明人|导师|城市|所在地|档案保管|档案存放|人才市场|就业服务中心|社团|活动|职务|干部|处分|违纪|开除|审查|处罚|失信|纠纷/,
   college: /学校名称|毕业院校|专业/,
   major: /排名|课程|学院|学校|技能/,
   politics: /父亲|母亲|家庭|亲属|成员|配偶|组织关系/,
   birthDate: /入学|毕业|入党|入团|开始|结束|起止|到岗|入职|离职|获奖|发证|取得|发表|有效|截止/,
   graduationDate: /出生|生日|入党|入团|开始|入学|入职|到岗|有效/,
-  currentCity: /期望|意向|目标|工作地|户籍|户口|籍贯|生源|学校|高考|档案|党组织/,
+  currentCity: /期望|意向|目标|工作地|户籍|户口|籍贯|生源|学校|高考|档案|党组织|地址/,
   city: /期望|意向|目标|工作地|户籍|户口|籍贯|生源|学校|高考|档案|党组织/,
   nativePlace: /户籍|户口|现居|通信|联系地址|期望|工作地|高考/,
   household: /现居|通信|联系地址|期望|工作地|籍贯/,
@@ -277,6 +278,9 @@ const FIELD_CONFLICT_GUARDS = {
   educationLevel: /双学位|学习形式|英语|外语|计算机|奖励|证书|刊物|掌握|熟练/,
   gpa: /排名|高考|英语|四六级/,
   rank: /作者|论文|高考/,
+  position: /月薪|年薪|薪资|薪酬|工资|待遇|福利|证明人/,
+  currentPosition: /月薪|年薪|薪资|薪酬|工资|待遇|福利/,
+  witness: /是否有|有无/,
   summary: /项目|工作|实习|奖励|获奖|证书|论文|作品|技能|奖惩/
 };
 
@@ -312,7 +316,11 @@ function isBlacklistedControl(element) {
 function hasFieldConflict(key, labelText) {
   const guard = FIELD_CONFLICT_GUARDS[key];
   if (!guard) return false;
-  return guard.test(String(labelText || ""));
+  const raw = String(labelText || "").trim();
+  if (key === "summary" && /^(?:自我描述|自我评价|自我介绍|个人简介|个人总结|自我简介|简介)(?:\s|$)/.test(raw)) {
+    return false;
+  }
+  return guard.test(raw);
 }
 
 const jfElementRegistry = new Map();
@@ -905,9 +913,13 @@ function precedingLabelText(element, limit = 4) {
   const deduped = [];
   const seen = new Set();
   pieces.forEach(p => {
-    const clean = String(p || "").trim();
+    const clean = String(p || "")
+      .replace(/\s+\d+\s*\/\s*\d+\b/g, "")
+      .replace(/\s*\[\s*\]?$/g, "")
+      .trim();
     if (!clean) return;
-    if (/^(请输入|请选择|请填写|必填项|必填|\*|-|—|\d+字以内)$/.test(clean)) return;
+    if (/^(请输入|请选择|请填写|必填项|必填|\*|-|—|\d+\s*\/\s*\d+|\d+字以内|\[\]?)$/.test(clean)) return;
+    if (/^(?:请选择|请填写|请输入|如未|如选择|如有)/.test(clean) && clean.length >= 6) return;
     const norm = normalizeText(clean);
     if (!norm || seen.has(norm)) return;
     seen.add(norm);
@@ -990,15 +1002,17 @@ function labelOf(element) {
   }
   const acAttr = element.getAttribute("autocomplete");
   const cleanAc = acAttr && !/^(off|on|nope|false|true|new-password)$/i.test(acAttr.trim()) ? acAttr : "";
-  const cleanId = id && !/^(el-id-\d+-\d+|rc_select_\d+|ant-[a-z0-9_-]+|phoenix-[a-z0-9_-]+|uid-\d+|input-\d+)$/i.test(id.trim()) ? id : "";
+  const cleanId = id && !/^(el-id-\d+-\d+|rc_select_\d+|ref_select_[a-z0-9_]+|ant-[a-z0-9_-]+|phoenix-[a-z0-9_-]+|uid-\d+|input-\d+)$/i.test(id.trim()) ? id : "";
+  const rawName = element.getAttribute("name") || "";
+  const cleanName = rawName && !/^(?:field_input_KEY_|table_[a-z_]+_\d+_)|_KEY_[0-9A-F]{8,}/i.test(rawName.trim()) ? rawName : "";
   const rawPh = element.getAttribute("placeholder") || "";
-  const cleanPh = rawPh && !/^(请输入|请选择|请填写|输入|选择|\d+字以内)$/i.test(rawPh.trim()) ? rawPh : "";
+  const cleanPh = rawPh && !/^(请输入|请选择|请填写|请简要|请简述|详细描述|输入|选择|\d+字以内|XX省|例如|如[:：]|如未|如选择|如有)|请填写|请选择/i.test(rawPh.trim()) ? rawPh : "";
   pieces.push(
     element.getAttribute("aria-label"),
     textFromIdList(element.getAttribute("aria-labelledby"), root),
     textFromIdList(element.getAttribute("aria-describedby"), root),
     cleanPh,
-    element.getAttribute("name"),
+    cleanName,
     cleanAc,
     element.getAttribute("title"),
     element.getAttribute("data-field"),
@@ -1137,9 +1151,13 @@ function labelOf(element) {
   const deduped = [];
   const seen = new Set();
   pieces.forEach(p => {
-    const clean = String(p || "").trim();
+    const clean = String(p || "")
+      .replace(/\s+\d+\s*\/\s*\d+\b/g, "")
+      .replace(/\s*\[\s*\]?$/g, "")
+      .trim();
     if (!clean) return;
-    if (/^(请输入|请选择|请填写|必填项|必填|\*|-|—|\d+字以内)$/.test(clean)) return;
+    if (/^(请输入|请选择|请填写|必填项|必填|\*|-|—|\d+\s*\/\s*\d+|\d+字以内|\[\]?)$/.test(clean)) return;
+    if (/^(?:请选择|请填写|请输入|如未|如选择|如有)/.test(clean) && clean.length >= 6) return;
     const norm = normalizeText(clean);
     if (!norm || seen.has(norm)) return;
     seen.add(norm);
@@ -1239,9 +1257,42 @@ function preferredFieldControl(candidates, key) {
   return null;
 }
 
+function isAnchorNavElement(element) {
+  if (!element) return false;
+  if (element.closest?.("nav,[role=navigation]")) return true;
+  const sectionWordRe = /^(申请信息|上传|上传简历|个人信息|基本信息|教育背景|教育经历|实习经历|工作经历|项目经历|自我描述|自我评价|获奖经历|语言能力|技能特长|专业技能|家庭成员|更新说明|授权文本|附件|其他信息|论文|证书|作品集)$/;
+  let node = element.parentElement;
+  for (let depth = 0; depth < 4 && node && node !== document.body; depth += 1, node = node.parentElement) {
+    if (controls(node).length > 0) break;
+    const cls = String(node.className || "");
+    if (/anchor|catalog|toc|outline|step-nav|sidebar-nav|menu-nav|nav-list/i.test(cls)) return true;
+    const items = [...node.children].filter(child => {
+      const t = normalizeText(child.innerText || child.textContent || "");
+      return t && t.length <= 10 && sectionWordRe.test(t);
+    });
+    if (items.length >= 4) return true;
+  }
+  return false;
+}
+
+function splitYearMonthMarker(control) {
+  if (!control) return "";
+  const wrapper = selectWrapperFor(control) || control;
+  const raw = normalizeText([
+    control.getAttribute?.("placeholder"),
+    control.getAttribute?.("aria-label"),
+    control.getAttribute?.("title"),
+    wrapper.querySelector?.("input:not([type=hidden])")?.getAttribute?.("placeholder"),
+    wrapper.querySelector?.(".ant-select-selection-placeholder,.atsx-select-selection__placeholder,.phoenix-select-selection-placeholder,[class*='placeholder'],[class*='Placeholder']")?.textContent
+  ].filter(Boolean).join(" "));
+  if (/^(?:请选择)?年$/.test(raw) || /(^|\s)年(\s|$)/.test(raw)) return "year";
+  if (/^(?:请选择)?月$/.test(raw) || /(^|\s)月(\s|$)/.test(raw)) return "month";
+  return "";
+}
+
 function nearestControlsFromLabel(root, labelNode, key, used) {
   let node = labelNode;
-  const wantsLongText = ["description", "content", "duty", "result"].includes(key);
+  const wantsLongText = ["description", "content", "duty", "result", "summary", "studentCadre"].includes(key);
   const wantsDate = /start|end|date|birthDate|graduationDate|时间|日期/.test(key);
   // Prefer control in the same field cell: next siblings first.
   let sibling = labelNode.nextElementSibling;
@@ -1309,7 +1360,7 @@ function nearestControlsFromLabel(root, labelNode, key, used) {
 function findControlNearLabel(root, aliases, key, used) {
   let best = null;
   queryAllDeep(root, "label,span,div,p,dt,dd,th,td,h1,h2,h3,h4,h5,h6").forEach(node => {
-    if (!isVisible(node)) return;
+    if (!isVisible(node) || isAnchorNavElement(node)) return;
     if (queryAllDeep(node, "input,textarea,select,.atsx-select,.phoenix-select,[role=combobox]").length) return;
     const raw = String(
       directText(node) ||
@@ -1473,10 +1524,41 @@ async function requestAiMappings(targets, data, customFields, settings) {
   }
 }
 
+function matchEmergencyTriplet(element, label) {
+  const head = normalizeText(String(label || "").split(/\s+/)[0]);
+  const isName = head === "姓名";
+  const isRel = head === "关系" || head === "与本人关系";
+  const isPhone = head === "联系方式" || head === "联系电话" || head === "手机号" || head === "手机号码";
+  if (!isName && !isRel && !isPhone) return null;
+  if (element.closest?.("table")) return null;
+  // 检查紧邻的 ±2 个同级表单项（兼容扁平 .el-form-item 列表与包裹行）
+  const item = element.closest?.(".el-form-item,.ant-form-item,.form-item,[class*='form-item'],[class*='FormItem']") || element.parentElement;
+  if (item && item.parentElement) {
+    const siblings = [...item.parentElement.children];
+    const idx = siblings.indexOf(item);
+    if (idx >= 0) {
+      const windowText = siblings
+        .slice(Math.max(0, idx - 2), Math.min(siblings.length, idx + 3))
+        .map(n => normalizeText(n.innerText || n.textContent || ""))
+        .join(" ");
+      const hasTriplet = windowText.includes("姓名") && windowText.includes("关系") &&
+        (windowText.includes("联系方式") || windowText.includes("联系电话") || windowText.includes("手机"));
+      if (hasTriplet) {
+        if (isName) return { key: "emergencyContactName", label: "紧急联系人姓名", confidence: 94 };
+        if (isRel) return { key: "emergencyContactRelation", label: "紧急联系人关系", confidence: 94 };
+        if (isPhone) return { key: "emergencyContactPhone", label: "紧急联系人电话", confidence: 94 };
+      }
+    }
+  }
+  return null;
+}
+
 function matchControl(element, customFields = []) {
   if (isBlacklistedControl(element)) return null;
   const label = labelOf(element);
   if (BLACKLIST_CONTROL_RE.test(label)) return null;
+  const emergencyHit = matchEmergencyTriplet(element, label);
+  if (emergencyHit) return emergencyHit;
   let best = null;
   customDefinitions(customFields).forEach(definition => {
     const match = bestAlias(label, definition.aliases);
@@ -1501,6 +1583,10 @@ function matchControl(element, customFields = []) {
       best = { key: "willingAdjust", label: "是否服从调剂", confidence: 94 };
     } else if (/通过(?:何种|什么)(?:途径|渠道)了解到.*?招聘/.test(label)) {
       best = { key: "recruitmentSource", label: "招聘信息来源", confidence: 94 };
+    } else if (/刑事处罚|行政拘留|违纪违法|组织审查|党纪处分|政务处分|失信联合惩戒|开除职务|劳动纠纷/.test(label)) {
+      best = { key: "rewardPunishment", label: "奖惩与合规情况", confidence: 95 };
+    } else if (/目前状态|当前状态/.test(label) && /20\d{2}届.*毕业生/.test(label)) {
+      best = { key: "graduationYear", label: "届别/目前状态", confidence: 94 };
     }
   }
   if (element instanceof HTMLInputElement && element.type === "file") {
@@ -1540,10 +1626,13 @@ function matchControl(element, customFields = []) {
 
 function matchRepeatControl(element) {
   const label = labelOf(element);
+  const fullHint = `${label} ${element.getAttribute?.("placeholder") || ""}`;
   let best = null;
   REPEAT_DEFS.forEach(definition => {
     Object.entries(definition.fields).forEach(([key, aliases]) => {
-      if (hasFieldConflict(key, label)) return;
+      if (key !== "name" && hasFieldConflict(key, fullHint)) return;
+      if (definition.type === "languages" && /计算机|编程|开发|程序/.test(fullHint)) return;
+      if (definition.type === "family" && /创业|兼职|实习|工作经历|工作类型|工作描述|工作证明人|项目|支教/.test(fullHint)) return;
       const match = bestAlias(label, aliases);
       if (match && (!best || match.score > best.confidence)) {
         best = { key: `${definition.type}.${key}`, label: match.alias, confidence: match.score };
@@ -1558,7 +1647,7 @@ function matchRepeatControl(element) {
   if (element.matches?.(".el-range-input") || element.closest?.(".el-date-editor--daterange,.el-date-editor--monthrange")) {
     return { key: "record.dateRange", label: "起止时间", confidence: 92 };
   }
-  const dateStart = bestAlias(label, ["开始时间", "起始时间", "入学时间", "入职时间", "开始日期", "就读开始时间"]);
+  const dateStart = bestAlias(label, ["开始时间", "起始时间", "入学时间", "入职时间", "入职日期", "开始日期", "就读开始时间"]);
   if (dateStart && dateStart.score >= 82) {
     return { key: "record.start", label: dateStart.alias, confidence: dateStart.score };
   }
@@ -2885,13 +2974,63 @@ function extractPortalSampleTexts(portal) {
   )].slice(0, 14);
 }
 
+function findElementPlusPopper(target, element) {
+  const ctrlId = element?.getAttribute?.("aria-controls")
+    || target?.getAttribute?.("aria-controls")
+    || target?.querySelector?.("[aria-controls]")?.getAttribute?.("aria-controls")
+    || element?.getAttribute?.("aria-describedby")
+    || target?.querySelector?.("[aria-describedby]")?.getAttribute?.("aria-describedby");
+  if (ctrlId) {
+    const linked = document.getElementById(ctrlId);
+    if (linked && isVisible(linked)) {
+      return linked.closest?.(".el-popper,.el-select__popper,.el-select-dropdown,[role=listbox]") || linked;
+    }
+  }
+  const poppers = [...document.querySelectorAll(".el-popper,.el-select__popper,.el-select-dropdown,.el-dialog__body")]
+    .filter(p => isVisible(p) && p.getAttribute("aria-hidden") !== "true" && (!target || !p.contains(target)));
+  if (!poppers.length) return null;
+  // 优先含 .el-select-dropdown__item 或 [role=option] 的可见弹窗
+  const withOptions = poppers.filter(p => p.querySelector(".el-select-dropdown__item,[role=option],li"));
+  const pool = withOptions.length ? withOptions : poppers;
+  return pool[pool.length - 1] || null;
+}
+
 async function openAndDetectPortal(target, element) {
   const before = snapshotPortalState();
+  const isElSelect = Boolean(
+    target?.classList?.contains("el-select") ||
+    element?.classList?.contains("el-input__inner") ||
+    element?.closest?.(".el-select,.el-input")
+  );
+  const elTrigger = isElSelect
+    ? (target?.querySelector?.(".el-select__wrapper,.select-trigger,.el-input__wrapper") || element || target)
+    : null;
+
+  // Element Plus: 优先点击实际触发器（.el-select__wrapper / .el-input__wrapper / input），且绝不二次补点切关
+  if (isElSelect) {
+    element?.focus?.();
+    clickElement(elTrigger);
+    await sleep(300);
+    let elPop = findElementPlusPopper(target, element) || diffOpenedPortal(before, target);
+    if (!elPop && element) {
+      element.focus?.();
+      element.dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowDown", code: "ArrowDown", keyCode: 40, bubbles: true }));
+      await sleep(260);
+      elPop = findElementPlusPopper(target, element) || diffOpenedPortal(before, target);
+    }
+    if (!elPop && element && element !== elTrigger) {
+      clickElement(element);
+      await sleep(280);
+      elPop = findElementPlusPopper(target, element) || diffOpenedPortal(before, target);
+    }
+    return elPop;
+  }
+
   // Try clicking the wrapper first
   clickElement(target);
   await sleep(260);
   // AntD v3/v4 下拉框展开后会移除 -hidden 类，直接优先识别，绝不再补点一次导致切关！
-  const antMenu = visibleOne(".ant-select-dropdown:not(.ant-select-dropdown-hidden),.el-select-dropdown:not([style*='display: none'])");
+  const antMenu = visibleOne(".ant-select-dropdown:not(.ant-select-dropdown-hidden)");
   if (antMenu && (!target || !antMenu.contains(target))) return antMenu;
 
   let portal = diffOpenedPortal(before, target);
@@ -3254,12 +3393,156 @@ function formatDateValue(element, value) {
   return `${year}-${month}${match[3] ? `-${day}` : ""}`;
 }
 
+function findVisibleElDatePanel() {
+  const panels = [...document.querySelectorAll(".el-picker-panel,.el-date-picker,.el-popper .el-picker-panel")]
+    .filter(p => isVisible(p) && p.getAttribute("aria-hidden") !== "true" &&
+      p.querySelector(".el-date-picker__header,.el-month-table,.el-date-table,.el-year-table"));
+  return panels[panels.length - 1] || null;
+}
+
+async function chooseElementPlusDate(element, value) {
+  const rawVal = String(value || "").trim();
+  const editor = element.closest?.(".el-date-editor");
+  const isElDateInput = Boolean(editor || (element.classList?.contains("el-input__inner") && /时间|日期|年月|入职|离职|毕业|出生/.test(`${labelOf(element)} ${element.placeholder || ""}`)));
+  if (!isElDateInput) return false;
+
+  const isPresent = /^(至今|现在|目前|present|now)$/i.test(rawVal);
+  const parsed = rawVal.match(/(\d{4})\D{0,3}(\d{1,2})?\D{0,3}(\d{1,2})?/);
+  if (!isPresent && !parsed) return false;
+
+  const trigger = editor?.querySelector?.(".el-input__wrapper,input:not([type=hidden])") || element;
+  element.focus?.();
+  clickElement(trigger);
+  await sleep(260);
+  let panel = findVisibleElDatePanel();
+  if (!panel && trigger !== element) {
+    clickElement(element);
+    await sleep(240);
+    panel = findVisibleElDatePanel();
+  }
+  if (!panel) return false;
+
+  // 若值为「至今」，尝试面板内快捷按钮
+  if (isPresent) {
+    const presentBtn = [...panel.querySelectorAll(".el-picker-panel__shortcut,button,a,span")]
+      .find(n => isVisible(n) && /^(至今|现在|当前|此刻)$/.test(normalizeText(n.innerText || n.textContent)));
+    if (presentBtn) {
+      clickElement(presentBtn);
+      await sleep(180);
+      const cur = controlCurrentValue(element);
+      return Boolean(cur && !isPlaceholderValue(cur));
+    }
+    document.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true }));
+    await sleep(100);
+    return false;
+  }
+
+  const targetYear = Number(parsed[1]);
+  const targetMonth = Number(parsed[2] || 1);
+  const targetDay = Number(parsed[3] || 1);
+
+  const readHeader = p => {
+    const labels = [...p.querySelectorAll(".el-date-picker__header-label")].filter(isVisible);
+    const texts = labels.map(l => (l.innerText || l.textContent || "").trim());
+    const yearTxt = texts.find(t => /\d{4}/.test(t)) || texts[0] || "";
+    const monthTxt = texts.find(t => t !== yearTxt && /\d{1,2}|Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec/i.test(t)) || "";
+    const y = Number(yearTxt.match(/\d{4}/)?.[0] || 0);
+    let m = Number(monthTxt.match(/\d{1,2}/)?.[0] || 0);
+    if (!m && monthTxt) {
+      const enMonths = ["jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"];
+      const idx = enMonths.findIndex(abbr => monthTxt.toLowerCase().includes(abbr));
+      if (idx >= 0) m = idx + 1;
+    }
+    return { year: y, month: m };
+  };
+
+  // 1. 切换年份
+  for (let step = 0; step < 45; step += 1) {
+    panel = findVisibleElDatePanel();
+    if (!panel) break;
+    const { year: shownYear } = readHeader(panel);
+    if (!shownYear || shownYear === targetYear) break;
+    const goPrev = shownYear > targetYear;
+    const btn = goPrev
+      ? (panel.querySelector("button.d-arrow-left,button.el-icon-d-arrow-left,button[aria-label*='前一年'],button[aria-label*='Previous Year'],.el-date-picker__prev-btn button:first-child"))
+      : (panel.querySelector("button.d-arrow-right,button.el-icon-d-arrow-right,button[aria-label*='后一年'],button[aria-label*='Next Year'],.el-date-picker__next-btn button:last-child"));
+    if (!btn || btn.disabled) break;
+    clickElement(btn);
+    await sleep(60);
+  }
+
+  panel = findVisibleElDatePanel();
+  if (!panel) return false;
+
+  // 2. 按面板类型选择月份 / 日期 / 年份
+  const monthTable = panel.querySelector(".el-month-table");
+  const dateTable = panel.querySelector(".el-date-table");
+  const yearTable = panel.querySelector(".el-year-table");
+
+  if (monthTable && isVisible(monthTable)) {
+    const zhMonths = ["一月", "二月", "三月", "四月", "五月", "六月", "七月", "八月", "九月", "十月", "十一月", "十二月"];
+    const cells = [...monthTable.querySelectorAll("td:not(.disabled) .cell, td:not(.disabled) a, td:not(.disabled)")].filter(isVisible);
+    const wantedZh = zhMonths[targetMonth - 1];
+    const cell = cells.find(c => {
+      const t = normalizeText(c.innerText || c.textContent);
+      return t === normalizeText(wantedZh) || t === `${targetMonth}月` || t === `${String(targetMonth).padStart(2, "0")}月`;
+    }) || [...monthTable.querySelectorAll("td")].filter(td => !td.classList.contains("disabled"))[targetMonth - 1];
+    if (cell) {
+      clickElement(cell.querySelector?.(".cell,a") || cell);
+      await sleep(200);
+    }
+  } else if (dateTable && isVisible(dateTable)) {
+    for (let step = 0; step < 14; step += 1) {
+      panel = findVisibleElDatePanel();
+      if (!panel) break;
+      const { month: shownMonth } = readHeader(panel);
+      if (!shownMonth || shownMonth === targetMonth) break;
+      const goPrev = shownMonth > targetMonth;
+      const btn = goPrev
+        ? (panel.querySelector("button.arrow-left,button.el-icon-arrow-left,button[aria-label*='上个月'],button[aria-label*='Previous Month'],.el-date-picker__prev-btn button:last-child"))
+        : (panel.querySelector("button.arrow-right,button.el-icon-arrow-right,button[aria-label*='下个月'],button[aria-label*='Next Month'],.el-date-picker__next-btn button:first-child"));
+      if (!btn || btn.disabled) break;
+      clickElement(btn);
+      await sleep(60);
+    }
+    panel = findVisibleElDatePanel();
+    const freshDateTable = panel?.querySelector(".el-date-table");
+    if (freshDateTable && isVisible(freshDateTable)) {
+      const dayCells = [...freshDateTable.querySelectorAll("td.available:not(.prev-month):not(.next-month):not(.disabled), td:not(.prev-month):not(.next-month):not(.disabled)")]
+        .filter(isVisible);
+      const dayCell = dayCells.find(td => normalizeText(td.innerText || td.textContent) === String(targetDay));
+      if (dayCell) {
+        clickElement(dayCell.querySelector?.("span,div") || dayCell);
+        await sleep(200);
+      }
+    }
+  } else if (yearTable && isVisible(yearTable)) {
+    const yCell = [...yearTable.querySelectorAll("td:not(.disabled)")].find(td => normalizeText(td.innerText || td.textContent) === String(targetYear));
+    if (yCell) {
+      clickElement(yCell.querySelector?.(".cell,a") || yCell);
+      await sleep(200);
+    }
+  }
+
+  const currentVal = controlCurrentValue(element);
+  if (currentVal && !isPlaceholderValue(currentVal)) return true;
+  document.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true }));
+  await sleep(100);
+  return false;
+}
+
 async function fillDateLikeControl(element, value) {
   const label = normalizeText(`${labelOf(element)} ${nearbyTextOf(element)}`);
   const formatted = formatDateValue(element, value).replace(/[./年]/g, "-").replace(/月|日/g, "").replace(/-+/g, "-").replace(/-$/, "");
-  if (!/日期|时间|年月|date|month|到岗|入职|开始|结束|有效期|到期|毕业|实习至/.test(label) &&
+  if (!/日期|时间|年月|date|month|到岗|入职|离职|开始|结束|有效期|到期|毕业|实习至/.test(label) &&
     !/date|month/.test(element.type || "")) return false;
-  if (!/^\d{4}-\d{1,2}/.test(formatted)) return false;
+  if (!/^\d{4}-\d{1,2}/.test(formatted) && !/^(至今|现在|目前|present|now)$/i.test(String(value || "").trim())) return false;
+
+  // Element Plus 日期/月份选择器直达通道
+  if (element.closest?.(".el-date-editor") || (element.classList?.contains("el-input__inner") && element.readOnly)) {
+    if (await chooseElementPlusDate(element, value)) return true;
+    if (element.readOnly) return false;
+  }
 
   // AntD 日期控件直达通道：绝不让 Phoenix 日期函数乱点 .ant-calendar-picker 把弹窗切关！
   if (element.closest?.(".ant-calendar-picker,.ant-picker")) {
@@ -3434,15 +3717,41 @@ async function fillControlCore(element, value, overwrite = false) {
     (element.readOnly && /请选择|选择/.test(element.placeholder || "")) ||
     Boolean(choiceWrapper);
   if (choice) {
-    const placeholder = normalizeText(element.getAttribute("placeholder"));
-    if (placeholder === "年" || placeholder === "月") {
-      const numericValue = String(Number(String(value).match(/\d+/)?.[0] || value));
-      return await chooseControl(element, numericValue) ? "filled" : "failed";
+    const ymMarker = splitYearMonthMarker(element);
+    if (ymMarker === "year" || ymMarker === "month") {
+      const parsed = splitDate(value);
+      const targetNum = ymMarker === "year"
+        ? (parsed.year || numericPart(value))
+        : (numericPart(parsed.month) || numericPart(value));
+      if (!targetNum) return "empty";
+      return await chooseControl(element, targetNum) ? "filled" : "failed";
+    }
+    const innerInput = element instanceof HTMLInputElement
+      ? element
+      : choiceWrapper?.querySelector?.("input:not([type=hidden])");
+    const isEditableCombo = Boolean(innerInput && !innerInput.readOnly && !/unText|un-text|readonly/i.test(String(innerInput.className || "")));
+    const isEmailLike = /@/.test(String(value)) || /邮箱|email|mail/i.test(labelOf(element));
+    const isAutoComplete = Boolean(
+      choiceWrapper?.matches?.("[class*='auto-complete'],[class*='AutoComplete']") ||
+      element.closest?.("[class*='auto-complete'],[class*='AutoComplete']")
+    );
+    if (isEditableCombo && isEmailLike) {
+      const directStatus = await fillPlainControl(innerInput, value);
+      if (directStatus === "filled") {
+        document.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true }));
+        await sleep(60);
+        if (plainValueMatches(innerInput, value)) return "filled";
+      }
     }
     if (await fillDateLikeControl(element, value)) return "filled";
     if (isDateControl(element) || element.closest?.(".ant-calendar-picker,.ant-picker")) return "failed";
     if (await chooseRegionControl(element, value)) return "filled";
-    return await chooseControl(element, value) ? "filled" : "failed";
+    if (await chooseControl(element, value)) return "filled";
+    if (isEditableCombo && (isEmailLike || isAutoComplete)) {
+      const fallbackStatus = await fillPlainControl(innerInput, value);
+      if (fallbackStatus === "filled") return "filled";
+    }
+    return "failed";
   }
   if (element.readOnly) return "readonly";
   return fillPlainControl(element, value);
@@ -3461,7 +3770,7 @@ function findSection(titles, definition) {
   const headings = queryAllDeep(document, "h1,h2,h3,h4,h5,h6,legend,div,span,p,li")
     .filter(element => {
       if (!isVisible(element) || element.children.length > 5) return false;
-      if (element.closest("nav,[role=navigation]")) return false;
+      if (isAnchorNavElement(element)) return false;
       if (element.matches?.(".el-form-item,.ant-form-item,.form-item,.el-form-item__label,.ant-form-item-label") ||
         element.closest?.(".el-form-item__label,.ant-form-item-label")) return false;
       const aside = element.closest("aside");
@@ -3507,6 +3816,19 @@ function repeatAddTokens(definition) {
   }[definition?.type] || [];
 }
 
+function isFormConfirmPairButton(element) {
+  if (!element) return false;
+  let parent = element.parentElement;
+  for (let d = 0; d < 2 && parent && parent !== document.body; d += 1, parent = parent.parentElement) {
+    const btns = [...parent.querySelectorAll("button,a,[role=button]")].filter(isVisible);
+    if (btns.length >= 2 && btns.length <= 4) {
+      const hasCancel = btns.some(b => b !== element && /^(取消|cancel|关闭|返回)$/.test(normalizeText(b.innerText || b.textContent)));
+      if (hasCancel) return true;
+    }
+  }
+  return false;
+}
+
 function findAddButton(root, definition) {
   const bilibiliAdd = bilibiliSectionType(root) === definition?.type
     ? root.querySelector?.(".bili-form-add")
@@ -3514,6 +3836,7 @@ function findAddButton(root, definition) {
   if (bilibiliAdd && isVisible(bilibiliAdd)) return bilibiliAdd;
   const candidates = queryAllDeep(root, "button,a,[role=button],div,span").filter(element => {
     if (!isVisible(element) || element.disabled) return false;
+    if (isFormConfirmPairButton(element)) return false;
     const text = normalizeText(element.innerText || element.textContent || element.getAttribute("aria-label"));
     const isAdd = /^(\+|＋)?(添加|新增|增加|继续添加|添加一条|新增一条|添加经历|新增经历|add|addanother|addmore|\+|＋)$/.test(text) ||
       /^(\+|＋)?(添加|新增|增加)/.test(text) ||
@@ -3576,6 +3899,8 @@ function findControlByAliases(root, aliases, used = new Set(), key = "") {
   let best = null;
   controls(root).forEach(element => {
     if (used.has(element)) return;
+    if (key && !["name", "age", "phone", "politics", "gender"].includes(key) &&
+      hasFieldConflict(key, `${labelOf(element)} ${element.getAttribute?.("placeholder") || ""}`)) return;
     const match = bestControlAlias(element, aliases, root);
     if (!match) return;
     let score = match.score;
@@ -3683,7 +4008,7 @@ async function fillWorkByLayout(block, record, overwrite, used) {
   const diagnostics = [];
   const handledKeys = new Set();
   const blockControls = controls(block);
-  const startAliases = ["开始时间", "起始时间", "开始日期", "入职时间", "start date", "from"];
+  const startAliases = ["开始时间", "起始时间", "开始日期", "入职时间", "入职日期", "start date", "from"];
   const endAliases = ["结束时间", "截止时间", "结束日期", "离职时间", "end date", "to"];
   const dateControls = dateLayoutControls(block);
   const textareas = blockControls.filter(control => control instanceof HTMLTextAreaElement || control.isContentEditable);
@@ -3762,19 +4087,27 @@ async function fillWorkByLayout(block, record, overwrite, used) {
   } else if (!dateRangeHandled && !partsResult.handled) {
     if (startControl && record.start && (overwrite || isBlankControl(startControl))) {
       const value = dateValueForBoundary(record.start, "start", startControl);
-      const selected = await choosePhoenixMonth(startControl, value);
-      if (!selected) forceNativeValue(startControl, formatDateValue(startControl, value));
+      const selected = await chooseElementPlusDate(startControl, value) || await choosePhoenixMonth(startControl, value);
+      if (!selected && !startControl.readOnly) forceNativeValue(startControl, formatDateValue(startControl, value));
       used.add(startControl);
-      filled += 1;
-      notes.push(selected ? "开始时间（面板选择）" : "开始时间（写值兜底）");
+      if (selected || !isBlankControl(startControl)) {
+        filled += 1;
+        notes.push(selected ? "开始时间（面板选择）" : "开始时间（写值兜底）");
+      } else {
+        dateFailed += 1;
+      }
     }
     if (endControl && record.end && (overwrite || isBlankControl(endControl))) {
       const value = dateValueForBoundary(record.end, "end", endControl);
-      const selected = await choosePhoenixMonth(endControl, value);
-      if (!selected) forceNativeValue(endControl, formatDateValue(endControl, value));
+      const selected = await chooseElementPlusDate(endControl, value) || await choosePhoenixMonth(endControl, value);
+      if (!selected && !endControl.readOnly) forceNativeValue(endControl, formatDateValue(endControl, value));
       used.add(endControl);
-      filled += 1;
-      notes.push(selected ? "结束时间（面板选择）" : "结束时间（写值兜底）");
+      if (selected || !isBlankControl(endControl)) {
+        filled += 1;
+        notes.push(selected ? "结束时间（面板选择）" : "结束时间（写值兜底）");
+      } else {
+        dateFailed += 1;
+      }
     }
   }
 
@@ -3957,22 +4290,36 @@ async function fillYearMonthControl(control, value, overwrite) {
 }
 
 async function fillYearMonthParts(block, record, overwrite, used) {
-  const marker = control => normalizeText([
-    control.getAttribute?.("placeholder"),
-    control.getAttribute?.("aria-label"),
-    control.getAttribute?.("title"),
-    control.querySelector?.(".ant-select-selection-placeholder,.atsx-select-selection__placeholder,[class*='placeholder'],[class*='Placeholder']")?.textContent
-  ].filter(Boolean).join(" "));
   const parts = [...new Set([
     ...controls(block),
     ...customSelectControls(block)
-  ])].filter(control => {
-    if (used.has(control)) return false;
-    const placeholder = marker(control);
-    return /^(?:请选择)?[年月]$/.test(placeholder) || /(^|\s)(年|月)(\s|$)/.test(placeholder);
-  });
-  const years = parts.filter(control => /^(?:请选择)?年$/.test(marker(control)) || /(^|\s)年(\s|$)/.test(marker(control)));
-  const months = parts.filter(control => /^(?:请选择)?月$/.test(marker(control)) || /(^|\s)月(\s|$)/.test(marker(control)));
+  ])].filter(control => !used.has(control) && Boolean(splitYearMonthMarker(control)));
+  const years = parts.filter(control => splitYearMonthMarker(control) === "year");
+  const months = parts.filter(control => splitYearMonthMarker(control) === "month");
+
+  // 单日期拆分为 [年] + [月]（如 MokaHR 获奖经历「获奖时间」/ 证书「获得时间」/ 论文「发表时间」）
+  if (years.length === 1 && months.length === 1) {
+    const singleRaw = record.date || record.end || record.start || "";
+    const parsed = splitDate(singleRaw);
+    if (!parsed.year && !parsed.month) return { filled: 0, failed: 0, handled: false };
+    let filled = 0;
+    let failed = 0;
+    let yearJustFilled = false;
+    used.add(years[0]);
+    used.add(months[0]);
+    if (parsed.year) {
+      const yStatus = await fillYearMonthControl(years[0], parsed.year, overwrite);
+      if (yStatus === "filled") { filled += 1; yearJustFilled = true; await sleep(120); }
+      else if (yStatus === "failed") failed += 1;
+    }
+    if (parsed.month) {
+      const mStatus = await fillYearMonthControl(months[0], parsed.month, overwrite || yearJustFilled);
+      if (mStatus === "filled") filled += 1;
+      else if (mStatus === "failed") failed += 1;
+    }
+    return { filled, failed, handled: true, singleDate: true };
+  }
+
   if (years.length < 2 || months.length < 2) {
     return { filled: 0, failed: 0, handled: false };
   }
@@ -3987,12 +4334,24 @@ async function fillYearMonthParts(block, record, overwrite, used) {
   ];
   let filled = 0;
   let failed = 0;
-  for (const [control, value] of assignments) {
+  let prevYearFilled = false;
+  for (let i = 0; i < assignments.length; i += 1) {
+    const [control, value] = assignments[i];
+    const isMonthSlot = i === 1 || i === 3;
     used.add(control);
-    if (!value) continue;
-    const status = await fillYearMonthControl(control, value, overwrite);
-    if (status === "filled") filled += 1;
-    else if (status === "failed") failed += 1;
+    if (!value) {
+      if (!isMonthSlot) prevYearFilled = false;
+      continue;
+    }
+    const status = await fillYearMonthControl(control, value, overwrite || (isMonthSlot && prevYearFilled));
+    if (status === "filled") {
+      filled += 1;
+      if (!isMonthSlot) { prevYearFilled = true; await sleep(100); }
+      else prevYearFilled = false;
+    } else {
+      if (!isMonthSlot) prevYearFilled = false;
+      if (status === "failed") failed += 1;
+    }
   }
   return { filled, failed, handled: true };
 }
@@ -4030,7 +4389,7 @@ async function fillElementPlusDateRange(block, record, overwrite, used) {
 }
 
 async function fillDateRange(block, record, overwrite, used) {
-  const startAliases = ["开始时间", "起始时间", "入学时间", "就读开始时间", "开始日期", "start date", "from"];
+  const startAliases = ["开始时间", "起始时间", "入学时间", "就读开始时间", "入职日期", "开始日期", "start date", "from"];
   const endAliases = ["结束时间", "毕业时间", "离职时间", "就读结束时间", "结束日期", "end date", "to"];
   const elPlusResult = await fillElementPlusDateRange(block, record, overwrite, used);
   if (elPlusResult.handled) return elPlusResult.filled;
@@ -4047,6 +4406,17 @@ async function fillDateRange(block, record, overwrite, used) {
   const partsResult = await fillYearMonthParts(block, record, overwrite, used);
   if (partsResult.handled) return partsResult.filled;
   let filled = 0;
+
+  // 单日期字段（如获奖时间/取得时间/发表时间）的非拆分日期控件
+  if (record.date && !record.start && !record.end) {
+    const singleDateControl = findControlByAliases(block, ["获奖时间", "奖励时间", "获奖日期", "获得时间", "取得时间", "发布时间", "发表时间", "出版时间", "时间", "日期"], used, "date");
+    if (singleDateControl) {
+      used.add(singleDateControl);
+      const val = dateValueForBoundary(record.date, "end", singleDateControl);
+      if (await fillControl(singleDateControl, val, overwrite) === "filled") filled += 1;
+      return filled;
+    }
+  }
 
   const startControl = findControlByAliases(block, startAliases, used, "start");
   const endUsed = new Set(used);
@@ -4180,6 +4550,14 @@ async function fillRecord(block, definition, record, overwrite) {
     let value = definition.type === "education"
       ? normalizedEducationChoice(key, record[key])
       : record[key];
+    // 实习/工作经历中「工作类型」「是否有证明人」在用户资料未单列时自动按上下文安全推断
+    if (definition.type === "work" && key === "type" && (value == null || String(value).trim() === "")) {
+      const blockHint = `${block.innerText || ""} ${record.position || ""} ${record.company || ""}`;
+      if (/实习/.test(blockHint)) value = "实习";
+    }
+    if (definition.type === "work" && key === "hasWitness" && (value == null || String(value).trim() === "")) {
+      value = (record.witness || record.witnessPhone) ? "是" : "否";
+    }
     if (value == null || String(value).trim() === "") continue;
     const control = findControlByAliases(block, aliases, used, key) ||
       fallbackControlByKey(block, definition, key, used);
@@ -4418,19 +4796,27 @@ async function fillRepeatedSections(store, profile, overwrite, options = {}) {
         .map(b => (b.innerText || b.textContent || "").trim())
         .filter(t => t && t.length <= 20)
         .slice(0, 8);
+      const normBtns = sectionBtns.map(normalizeText);
+      const isSaveCancelCard = normBtns.includes("取消") && normBtns.some(b => /^(添加|保存|确定|确认)$/.test(b));
       diagnostics.push({
         uid: "",
-        severity: "error",
-        code: "SECTION_ADD_ROW_FAILED",
+        severity: isSaveCancelCard ? "warning" : "error",
+        code: isSaveCancelCard ? "SECTION_SAVE_FIRST_MODE" : "SECTION_ADD_ROW_FAILED",
         key: definition.type,
-        title: `${definition.titles[0]}未能自动增行至 ${records.length} 条（当前 ${blocks.length} 条）`,
-        reason: `部分网站需手动点击本条「保存」后才允许新增下一条，或未匹配到新增按钮。区块内可见按钮：[${sectionBtns.join(" / ") || "无"}]`,
+        title: isSaveCancelCard
+          ? `${definition.titles[0]}为逐条保存模式（已填第 ${blocks.length}/${records.length} 条）`
+          : `${definition.titles[0]}未能自动增行至 ${records.length} 条（当前 ${blocks.length} 条）`,
+        reason: isSaveCancelCard
+          ? `检测到本条表单底部为 [${sectionBtns.join(" / ")}] 逐条提交结构，为避免误提交未自动点击保存；请核对后点「添加/保存」，再点补充填写继续填下一条`
+          : `部分网站需手动点击本条「保存」后才允许新增下一条，或未匹配到新增按钮。区块内可见按钮：[${sectionBtns.join(" / ") || "无"}]`,
         dom: { tag: root.tagName?.toLowerCase() || "", className: String(root.className || "").slice(0, 80), options: sectionBtns }
       });
       items.push({
-        label: `${definition.titles[0]}：当前仅展开 ${blocks.length}/${records.length} 条（若网站需逐条点保存，请保存后再点补充填写）`,
+        label: isSaveCancelCard
+          ? `${definition.titles[0]}：已填第 ${blocks.length}/${records.length} 条（请核对后点网页「添加/保存」，再点补充填写填下一条）`
+          : `${definition.titles[0]}：当前仅展开 ${blocks.length}/${records.length} 条（若网站需逐条点保存，请保存后再点补充填写）`,
         state: "yellow",
-        status: "未匹配"
+        status: isSaveCancelCard ? "需先保存本条" : "未匹配"
       });
     }
   }
@@ -4570,7 +4956,7 @@ async function fillBaseFields(data, customFields, settings, handled, targets, ai
     "github", "personalWebsite", "portfolioUrl", "specialty", "identityNumber",
     "identityType", "emergencyContactName", "emergencyContactRelation",
     "emergencyContactPhone", "isFreshGraduate", "gaokaoScore", "gaokaoProvince", "gaokaoType",
-    "englishLevel", "englishScore", "computerLevel", "studentCadre", "rewardPunishment",
+    "englishLevel", "englishScore", "computerLevel", "studentCadre",
     "graduationYear", "graduationDate", "overseasExperience",
     "expectedRole", "targetIndustry", "targetFunction", "expectedCity", "expectedSalary", "jobType",
     "latestCompany", "currentPosition", "currentDepartment", "availableDate",
@@ -4579,12 +4965,57 @@ async function fillBaseFields(data, customFields, settings, handled, targets, ai
     "resumeAttachment", "skillsSummary", "languagesSummary", "awardsSummary", "summary"
   ]);
 
-  // Label-first pass for Beisen/zhiye/SOE tables: match visible titles then fill the nearest control.
+  // Label-first pass for Beisen/zhiye/SOE/MokaHR tables: match visible titles then fill the nearest control.
+  const splitDateKeys = new Set(["graduationDate", "birthDate", "partyDate", "availableDate"]);
+  async function tryFillSplitBaseDate(control, value, overwrite) {
+    const parsed = splitDate(value);
+    if (!parsed.year && !parsed.month) return null;
+    let node = control.parentElement;
+    for (let depth = 0; depth < 5 && node && node !== document.body; depth += 1, node = node.parentElement) {
+      const local = [...new Set([...controls(node), ...customSelectControls(node)])];
+      if (local.length < 2 || local.length > 4) continue;
+      let yearCtrl = local.find(c => splitYearMonthMarker(c) === "year");
+      let monthCtrl = local.find(c => splitYearMonthMarker(c) === "month");
+      // MokaHR: 填完年后年份下拉不再显示 "年" 占位符，而月下拉可能已自动默认 "1"
+      if ((!yearCtrl || !monthCtrl) && local.length === 2) {
+        const c0 = local[0], c1 = local[1];
+        const v0 = controlCurrentValue(c0), v1 = controlCurrentValue(c1);
+        const looksYear0 = splitYearMonthMarker(c0) === "year" || /^(?:19|20)\d{2}年?$/.test(v0);
+        const looksMonth1 = splitYearMonthMarker(c1) === "month" || /^(?:0?[1-9]|1[0-2])月?$/.test(v1);
+        if (looksYear0 && (looksMonth1 || isBlankControl(c1))) {
+          yearCtrl = c0;
+          monthCtrl = c1;
+        }
+      }
+      if (yearCtrl && monthCtrl && yearCtrl !== monthCtrl) {
+        markControlHandled(handled, yearCtrl);
+        markControlHandled(handled, monthCtrl);
+        let ySt = "skipped";
+        let mSt = "skipped";
+        if (parsed.year) {
+          ySt = await fillYearMonthControl(yearCtrl, parsed.year, overwrite);
+          if (ySt === "filled") await sleep(140);
+        }
+        if (parsed.month) {
+          const curMonthNum = numericPart(controlCurrentValue(monthCtrl));
+          const targetMonthNum = numericPart(parsed.month);
+          const autoDefaultedOne = curMonthNum === "1" && targetMonthNum !== "1";
+          mSt = await fillYearMonthControl(monthCtrl, parsed.month, overwrite || ySt === "filled" || autoDefaultedOne);
+        }
+        if (ySt === "filled" || mSt === "filled") return "filled";
+        if (ySt === "skipped" && mSt === "skipped") return "skipped";
+        return "failed";
+      }
+    }
+    return null;
+  }
+
   const priorityKeys = [
     "email", "birthDate", "name", "phone", "gender", "ethnicity", "politics", "nativePlace",
-    "birthplace", "household", "currentCity", "educationLevel",
+    "birthplace", "household", "address", "currentCity", "educationLevel",
     "school", "major", "graduationDate", "availableDate", "identityNumber", "identityType",
-    "emergencyContactName", "emergencyContactPhone", "emergencyContactRelation", "educationType"
+    "emergencyContactName", "emergencyContactPhone", "emergencyContactRelation", "educationType",
+    "studentCadre", "summary"
   ];
   for (const key of priorityKeys) {
     if (claimedSingleValueKeys.has(key)) continue;
@@ -4597,10 +5028,15 @@ async function fillBaseFields(data, customFields, settings, handled, targets, ai
     const controlLabel = labelOf(control);
     if (hasFieldConflict(key, controlLabel)) continue;
     if (controlBelongsToOtherField(control, key)) continue;
-    claimedSingleValueKeys.add(key);
-    markControlHandled(handled, control);
     const uid = assignFieldUid(control);
-    const result = await fillControl(control, value, Boolean(settings.overwrite));
+    const splitRes = splitDateKeys.has(key) ? await tryFillSplitBaseDate(control, value, Boolean(settings.overwrite)) : null;
+    const result = splitRes || await fillControl(control, value, Boolean(settings.overwrite));
+    if (result === "filled" || result === "skipped") {
+      claimedSingleValueKeys.add(key);
+      markControlHandled(handled, control);
+    } else {
+      markControlHandled(handled, control);
+    }
     const label = aliases[0];
     if (result === "filled") {
       items.push({ uid, key, label: `${label}：已填写`, state: "green", status: "已填写" });
@@ -4650,9 +5086,13 @@ async function fillBaseFields(data, customFields, settings, handled, targets, ai
     }
     if (!match) {
       if (isBlankControl(element) && !(element instanceof HTMLInputElement && element.type === "file") && !BLACKLIST_CONTROL_RE.test(rawLabel)) {
-        const diag = diagnoseUnmatchedControl(element, customFields);
-        diagnostics.push(diag);
-        markControlVisual(element, "pending");
+        const rep = matchRepeatControl(element);
+        if (!rep || !rep.key?.includes(".")) {
+          const diag = diagnoseUnmatchedControl(element, customFields);
+          if (isRequiredControl(element) || hasVisibleValidationError(element)) diag.severity = "error";
+          diagnostics.push(diag);
+          markControlVisual(element, diag.severity === "error" ? "error" : "pending");
+        }
       }
       continue;
     }
@@ -4664,17 +5104,21 @@ async function fillBaseFields(data, customFields, settings, handled, targets, ai
 
     const value = normalizeBaseFieldValue(match.key, mappedValue(match.key, data, customFields, settings));
     if (!hasMappedValue(value)) {
-      diagnostics.push({
-        uid,
-        severity: "warning",
-        code: "PROFILE_VALUE_MISSING",
-        key: match.key,
-        confidence: match.confidence,
-        title: `资料库缺值：${match.label}`,
-        reason: `网页字段「${rawLabel || match.label}」已准确识别为 ${match.key}，但你的本地资料库里该项尚未填写`,
-        dom: buildControlDomSnapshot(element)
-      });
-      items.push({ uid, key: match.key, label: `${match.label}：字段已识别，资料库暂无值`, state: "yellow", status: "资料缺失" });
+      if (isBlankControl(element)) {
+        const reqOrErr = isRequiredControl(element) || hasVisibleValidationError(element);
+        markControlVisual(element, reqOrErr ? "error" : "pending");
+        diagnostics.push({
+          uid,
+          severity: reqOrErr ? "error" : "warning",
+          code: "PROFILE_VALUE_MISSING",
+          key: match.key,
+          confidence: match.confidence,
+          title: `资料库缺值${reqOrErr ? "（必填）" : ""}：${match.label}`,
+          reason: `网页字段「${rawLabel || match.label}」已准确识别为 ${match.key}，但你的本地资料库里该项尚未填写`,
+          dom: buildControlDomSnapshot(element)
+        });
+        items.push({ uid, key: match.key, label: `${match.label}：字段已识别，资料库暂无值`, state: "yellow", status: "资料缺失" });
+      }
       continue;
     }
 
@@ -4823,9 +5267,174 @@ function mergeScanResults(current, frameResults) {
   }), { ...current });
 }
 
+function isRequiredControl(element) {
+  if (!element) return false;
+  if (element.required || element.getAttribute?.("aria-required") === "true" || element.getAttribute?.("aria-invalid") === "true") {
+    return true;
+  }
+  const wrap = element.closest?.(".ant-form-item,.el-form-item,.form-item,.atsx-form-item,[class*='form-item'],[class*='FormItem'],[class*='field-item'],[class*='FieldItem']") || element.parentElement?.parentElement;
+  if (!wrap || controls(wrap).length > 4) return false;
+  if (wrap.querySelector?.(".ant-form-item-required,.is-required,.ant-form-explain,.el-form-item__error,[class*='error-tip'],[class*='errorTip'],[class*='required']")) {
+    const errNode = wrap.querySelector?.(".ant-form-explain,.el-form-item__error,[class*='error-tip'],[class*='errorTip'],[class*='err-msg'],[class*='errorMsg']");
+    if (errNode && isVisible(errNode) && /必填|不能为空|请填写|请输入|请选择/.test(errNode.textContent || "")) return true;
+    const reqStar = wrap.querySelector?.(".ant-form-item-required,.is-required,[class*='required']");
+    if (reqStar && isVisible(reqStar)) return true;
+  }
+  const txt = String(wrap.innerText || "").slice(0, 120);
+  return /[＊*]/.test(txt) || /必填项未填写|不能为空|此项为必填/.test(txt);
+}
+
+function hasVisibleValidationError(element) {
+  if (!element) return false;
+  if (element.getAttribute?.("aria-invalid") === "true") return true;
+  const wrap = element.closest?.(".ant-form-item,.el-form-item,.form-item,.atsx-form-item,[class*='form-item'],[class*='FormItem'],[class*='field-item'],[class*='FieldItem']") || element.parentElement?.parentElement;
+  if (!wrap || controls(wrap).length > 4) return false;
+  return /必填项未填写|不能为空|此项为必填|格式不正确|格式有误/.test(String(wrap.innerText || "").slice(0, 160));
+}
+
+function auditUnfilledAfterFill(store, profile, data, customFields, settings, existingDiagnostics) {
+  const reportedUids = new Set(existingDiagnostics.map(d => d.uid).filter(Boolean));
+  const reportedEmptySections = new Set();
+  const extra = [];
+  const allTargets = fieldTargets();
+
+  for (const el of allTargets) {
+    if (extra.length >= 60) break;
+    if (el instanceof HTMLInputElement && (el.type === "file" || el.type === "checkbox" || el.type === "radio")) continue;
+    if (isBlacklistedControl(el)) continue;
+    if (!isBlankControl(el)) continue;
+
+    const uid = assignFieldUid(el);
+    const wrap = selectWrapperFor(el);
+    const wrapUid = wrap ? assignFieldUid(wrap) : "";
+    if (reportedUids.has(uid) || (wrapUid && reportedUids.has(wrapUid))) continue;
+
+    const rawLabel = (labelOf(el) || "").trim().slice(0, 60);
+    if (BLACKLIST_CONTROL_RE.test(rawLabel)) continue;
+    const required = isRequiredControl(el);
+    const hasRedErr = hasVisibleValidationError(el);
+    const dom = buildControlDomSnapshot(el);
+    const stdMatch = matchControl(el, customFields);
+    const repMatch = matchRepeatControl(el);
+
+    if (stdMatch && stdMatch.confidence >= 72) {
+      const val = normalizeBaseFieldValue(stdMatch.key, mappedValue(stdMatch.key, data, customFields, settings));
+      if (!hasMappedValue(val)) {
+        reportedUids.add(uid);
+        markControlVisual(el, required || hasRedErr ? "error" : "pending");
+        extra.push({
+          uid,
+          severity: (required || hasRedErr) ? "error" : "warning",
+          code: "PROFILE_VALUE_MISSING",
+          key: stdMatch.key,
+          confidence: stdMatch.confidence,
+          title: `资料库缺值${required || hasRedErr ? "（必填）" : ""}：${stdMatch.label}`,
+          reason: `网页字段「${rawLabel || stdMatch.label}」目前仍为空，你的本地资料库尚未填写该项（请在管理台补充）`,
+          dom
+        });
+      } else {
+        reportedUids.add(uid);
+        markControlVisual(el, "error");
+        extra.push({
+          uid,
+          severity: "error",
+          code: "CONTROL_STILL_EMPTY",
+          key: stdMatch.key,
+          confidence: stdMatch.confidence,
+          title: `填后仍为空：${stdMatch.label}`,
+          reason: `本地资料库已有「${stdMatch.label}」，但填完后该控件仍为空（可能为自定义组件重置或拦截，点此卡片可定位或复制诊断给 AI）`,
+          dom
+        });
+      }
+      continue;
+    }
+
+    if (repMatch && repMatch.confidence >= 80 && repMatch.key && repMatch.key.includes(".")) {
+      const [secType] = repMatch.key.split(".");
+      if (secType === "record") {
+        reportedUids.add(uid);
+        markControlVisual(el, "error");
+        extra.push({
+          uid,
+          severity: "error",
+          code: "REPEAT_DATE_UNFILLED",
+          key: repMatch.key,
+          title: `起止日期未写入：${rawLabel || repMatch.label}`,
+          reason: `已识别为重复经历日期控件（${repMatch.label}），但面板未能成功写入（请确认资料库已填起止年月或复制诊断给 AI）`,
+          dom
+        });
+        continue;
+      }
+      const def = REPEAT_DEFS.find(d => d.type === secType);
+      const records = secType === "work" ? (profile?.work || []) : (store[secType] || []);
+      if (def && !records.length) {
+        if (!reportedEmptySections.has(secType)) {
+          reportedEmptySections.add(secType);
+          reportedUids.add(uid);
+          markControlVisual(el, required || hasRedErr ? "error" : "pending");
+          extra.push({
+            uid,
+            severity: (required || hasRedErr) ? "error" : "warning",
+            code: "REPEAT_DATA_MISSING",
+            key: secType,
+            title: `资料库暂无「${def.titles[0]}」记录`,
+            reason: `网页存在「${def.titles[0]}」模块，但你的本地资料库该模块为空，请按需在管理台补充`,
+            dom
+          });
+        }
+        continue;
+      }
+      if (def && records.length) {
+        const [, fieldKey] = repMatch.key.split(".");
+        const hasFieldVal = !fieldKey || records.some(r => r && r[fieldKey] != null && String(r[fieldKey]).trim() !== "");
+        if (!hasFieldVal) {
+          if (required || hasRedErr) {
+            reportedUids.add(uid);
+            markControlVisual(el, "error");
+            extra.push({
+              uid,
+              severity: "error",
+              code: "PROFILE_VALUE_MISSING",
+              key: repMatch.key,
+              title: `资料库缺值（必填）：${def.titles[0]}·${repMatch.label}`,
+              reason: `你的本地「${def.titles[0]}」记录中尚未填写「${repMatch.label}」，请按需在管理台补充`,
+              dom
+            });
+          }
+          continue;
+        }
+        reportedUids.add(uid);
+        markControlVisual(el, "error");
+        extra.push({
+          uid,
+          severity: "error",
+          code: "REPEAT_FIELD_UNFILLED",
+          key: repMatch.key,
+          title: `${def.titles[0]}·${repMatch.label} 填后仍为空`,
+          reason: `本地资料库有 ${records.length} 条「${def.titles[0]}」记录，但网页该控件未能写入（可复制脱敏诊断给 AI 适配）`,
+          dom
+        });
+        continue;
+      }
+    }
+
+    // 其余未识别但仍为空的可见控件（含推荐码等可选框，仅必填或含明确标签的给出提示）
+    if (required || hasRedErr) {
+      reportedUids.add(uid);
+      markControlVisual(el, "error");
+      const diag = diagnoseUnmatchedControl(el, customFields);
+      diag.severity = "error";
+      diag.code = hasRedErr ? "REQUIRED_FIELD_EMPTY" : diag.code;
+      diag.title = `必填项未填写：${rawLabel || dom.placeholder || "未命名字段"}`;
+      extra.push(diag);
+    }
+  }
+  return extra;
+}
+
 async function scanCurrentFrame(options = {}) {
   const store = await chrome.storage.local.get([
-    "personal", "education", "skills", "languages", "awards", "certificates", "hobbies", "profiles",
+    "personal", "education", "family", "projects", "skills", "languages", "awards", "papers", "certificates", "portfolio", "hobbies", "profiles",
     "activeProfileId", "settings", "customFields", "otaRules"
   ]);
   applyOtaRules(store.otaRules);
@@ -4848,6 +5457,7 @@ async function scanCurrentFrame(options = {}) {
   const diagnostics = [];
   let matchedCount = 0;
 
+  const reportedScanSections = new Set();
   allControls.forEach((control, index) => {
     const uid = assignFieldUid(control);
     const ruleMatch = matchControl(control, store.customFields || []);
@@ -4861,7 +5471,53 @@ async function scanCurrentFrame(options = {}) {
     );
     if (isMatched) {
       matchedCount += 1;
-    } else if (!(control instanceof HTMLInputElement && control.type === "file") && !BLACKLIST_CONTROL_RE.test(pageLabel) && diagnostics.length < 80) {
+      if (diagnostics.length < 80 && !(control instanceof HTMLInputElement && control.type === "file") && isBlankControl(control)) {
+        const hasRedErr = hasVisibleValidationError(control);
+        const required = isRequiredControl(control);
+        if (ruleMatch && ruleMatch.confidence >= minLocal) {
+          const val = normalizeBaseFieldValue(ruleMatch.key, mappedValue(ruleMatch.key, data, store.customFields || [], store.settings || {}));
+          if (!hasMappedValue(val)) {
+            diagnostics.push({
+              uid,
+              severity: (required || hasRedErr) ? "error" : "warning",
+              code: "PROFILE_VALUE_MISSING",
+              key: ruleMatch.key,
+              confidence: ruleMatch.confidence,
+              title: `资料库缺值${required || hasRedErr ? "（必填）" : ""}：${ruleMatch.label}`,
+              reason: `已识别为「${ruleMatch.label}」，但本地资料库尚未填写该项`,
+              dom: buildControlDomSnapshot(control)
+            });
+          } else if (hasRedErr) {
+            diagnostics.push({
+              uid,
+              severity: "error",
+              code: "PAGE_VALIDATION_ERROR",
+              key: ruleMatch.key,
+              confidence: ruleMatch.confidence,
+              title: `页面校验报错：${ruleMatch.label}`,
+              reason: `网页提示该必填项未填写，点击可高亮定位并点击填写重试`,
+              dom: buildControlDomSnapshot(control)
+            });
+          }
+        } else if (repeatMatch?.key?.includes(".")) {
+          const [secType] = repeatMatch.key.split(".");
+          const def = REPEAT_DEFS.find(d => d.type === secType);
+          const records = secType === "work" ? (profile?.work || []) : (store[secType] || []);
+          if (def && !records.length && !reportedScanSections.has(secType)) {
+            reportedScanSections.add(secType);
+            diagnostics.push({
+              uid,
+              severity: (required || hasRedErr) ? "error" : "warning",
+              code: "REPEAT_DATA_MISSING",
+              key: secType,
+              title: `资料库暂无「${def.titles[0]}」记录`,
+              reason: `网页存在「${def.titles[0]}」模块，当前本地资料库该项为空`,
+              dom: buildControlDomSnapshot(control)
+            });
+          }
+        }
+      }
+    } else if (isBlankControl(control) && !(control instanceof HTMLInputElement && control.type === "file") && !BLACKLIST_CONTROL_RE.test(pageLabel) && diagnostics.length < 80) {
       if (best && best.confidence >= 58) {
         diagnostics.push({
           uid,
@@ -4947,6 +5603,9 @@ async function fillCurrentFrame(mode = "supplement", options = {}) {
     ...(repeated.diagnostics || []),
     ...(baseResult.diagnostics || [])
   ];
+  await sleep(180);
+  const residualDiags = auditUnfilledAfterFill(store, profile, data, store.customFields || [], settings, diagnostics);
+  if (residualDiags.length) diagnostics.push(...residualDiags);
   if (!items.length) {
     items.push({
       label: "未识别到可填写字段，请确认页面表单已展开",
