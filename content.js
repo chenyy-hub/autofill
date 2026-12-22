@@ -267,7 +267,7 @@ const FIELD_CONFLICT_GUARDS = {
   email: /证明人|导师|推荐人|紧急|联系人|HR|企业/,
   school: /学院|院系|专业|证明人|导师|城市|所在地|档案保管|档案存放|人才市场|就业服务中心|社团|活动|职务|干部|处分|违纪|开除|审查|处罚|失信|纠纷/,
   college: /学校名称|毕业院校|专业/,
-  major: /排名|课程|学院|学校|技能/,
+  major: /排名|课程|学院|学校|技能|获奖|奖项|荣誉|竞赛|特长|经历/,
   politics: /父亲|母亲|家庭|亲属|成员|配偶|组织关系/,
   birthDate: /入学|毕业|入党|入团|开始|结束|起止|到岗|入职|离职|获奖|发证|取得|发表|有效|截止/,
   graduationDate: /出生|生日|入党|入团|开始|入学|入职|到岗|有效/,
@@ -2977,12 +2977,14 @@ function diffOpenedPortal(beforeMap, target, element = null) {
     const len = (node.innerText || "").trim().length;
     if (len < 2) continue;
     const prevLen = beforeMap.get(node);
-    if (prevLen === undefined || Math.abs(len - prevLen) >= 4) {
-      changed.push({ node, len, isNew: prevLen === undefined });
+    // 仅认新出现或内容增长的浮层，避免抓到正在收缩关闭的旧残余菜单
+    if (prevLen === undefined || len > prevLen + 3) {
+      const near = optionNearTarget(node, target || element);
+      changed.push({ node, len, isNew: prevLen === undefined, near });
     }
   }
-  // Prefer newly appeared smaller/specific portal overlays over huge full-page wrappers
-  changed.sort((a, b) => Number(b.isNew) - Number(a.isNew) || a.len - b.len);
+  // Prefer newly appeared, near-target, specific portal overlays over huge wrappers
+  changed.sort((a, b) => Number(b.isNew) - Number(a.isNew) || Number(b.near) - Number(a.near) || a.len - b.len);
   return changed[0]?.node || null;
 }
 
@@ -3022,11 +3024,18 @@ function findSugarDesignPortal(target, element, beforeMap = null) {
 
 function extractPortalSampleTexts(portal) {
   if (!portal) return [];
-  return [...new Set(
-    queryAllDeep(portal, "li,[role=option],button,a,span,div")
-      .filter(n => isVisible(n) && n.children.length <= 1)
+  const items = [...new Set(
+    queryAllDeep(portal, "li,[role=option],button,a,span,div,p,td,label,dd,dt")
+      .filter(n => isVisible(n) && n.children.length <= 2)
       .map(n => (n.innerText || n.textContent || "").trim())
       .filter(t => t && t.length <= 24)
+  )].slice(0, 14);
+  if (items.length) return items;
+  return [...new Set(
+    String(portal.innerText || portal.textContent || "")
+      .split(/\r?\n+/)
+      .map(s => s.trim())
+      .filter(s => s && s.length <= 24)
   )].slice(0, 14);
 }
 
@@ -3085,14 +3094,22 @@ async function openAndDetectPortal(target, element) {
   // MokaHR Sugar Design (sd-Input-*): 优先用 diffOpenedPortal 抓取本次点击新弹出的菜单，绝不误抓页面旧残余菜单
   const isSugarInput = Boolean(/sd-Input|sd-Select/i.test(`${element?.className || ""} ${target?.className || ""}`));
   if (isSugarInput) {
+    try {
+      const r = (element || target)?.getBoundingClientRect?.();
+      if (r && (r.top < 20 || r.bottom > window.innerHeight - 20)) {
+        (element || target).scrollIntoView({ block: "center", behavior: "instant" });
+      }
+    } catch {}
     element?.focus?.();
     clickElement(element || target);
     await sleep(280);
     let sdPop = diffOpenedPortal(before, target, element) || findSugarDesignPortal(target, element, before);
-    if (!sdPop && target && target !== element) {
-      clickElement(target);
-      await sleep(260);
-      sdPop = diffOpenedPortal(before, target, element) || findSugarDesignPortal(target, element, before);
+    if ((!sdPop || !extractPortalSampleTexts(sdPop).length) && target && target !== element) {
+      const addon = target.querySelector?.("[class*='addon'],[class*='Addon'],[class*='arrow'],[class*='Arrow'],svg");
+      clickElement(addon || target);
+      await sleep(280);
+      const nextPop = diffOpenedPortal(before, target, element) || findSugarDesignPortal(target, element, before);
+      if (nextPop) sdPop = nextPop;
     }
     return sdPop;
   }
@@ -3390,12 +3407,13 @@ async function chooseRegionControl(element, value) {
 async function chooseControl(element, value) {
   const target = selectWrapperFor(element) || element;
   const portal = await openAndDetectPortal(target, element);
+  const initialPortalOpts = portal ? extractPortalSampleTexts(portal) : [];
 
   const exactOnly = isSchoolControl(element);
   const collectOptions = () => {
     const base = optionCandidates(target);
     if (!portal || !isVisible(portal)) return leafPreferNodes(base);
-    const fromPortal = queryAllDeep(portal, "li,[role=option],button,a,span,div")
+    const fromPortal = queryAllDeep(portal, "li,[role=option],button,a,span,div,p,td,label,dd,dt")
       .filter(n => isVisible(n) && n.children.length <= 2 && (n.innerText || n.textContent || "").trim().length > 0 && (n.innerText || n.textContent || "").trim().length < 80);
     return leafPreferNodes([...new Set([...base, ...fromPortal])]);
   };
@@ -3435,9 +3453,18 @@ async function chooseControl(element, value) {
   }
 
   if (!option) {
+    const liveOpts = portal ? extractPortalSampleTexts(portal) : [];
+    const portalVisibleNow = Boolean(portal && isVisible(portal));
+    const pCls = portal
+      ? `${String(portal.className || portal.tagName || "").slice(0, 52)}${portalVisibleNow ? "" : " (closed)"}`
+      : "(未检测到弹窗)";
     lastPortalDebug.set(element, {
-      portalClass: portal ? String(portal.className || portal.tagName || "").slice(0, 60) : "(未检测到弹窗)",
-      sampleOptions: portal ? extractPortalSampleTexts(portal) : options.slice(0, 12).map(o => (o.innerText || o.textContent || "").trim()).filter(Boolean)
+      portalClass: pCls,
+      sampleOptions: liveOpts.length
+        ? liveOpts
+        : (initialPortalOpts.length
+          ? initialPortalOpts
+          : options.slice(0, 12).map(o => (o.innerText || o.textContent || "").trim()).filter(Boolean))
     });
     document.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true }));
     if (/sd-Input|sd-Select/i.test(`${element?.className || ""} ${target?.className || ""}`)) {
@@ -3847,9 +3874,19 @@ function findSection(titles, definition) {
   const headings = queryAllDeep(document, "h1,h2,h3,h4,h5,h6,legend,div,span,p,li")
     .filter(element => {
       if (!isVisible(element) || element.children.length > 5) return false;
+      if (controls(element).length > 0) return false;
       if (isAnchorNavElement(element)) return false;
       if (element.matches?.(".el-form-item,.ant-form-item,.form-item,.el-form-item__label,.ant-form-item-label") ||
         element.closest?.(".el-form-item__label,.ant-form-item-label")) return false;
+      // 过滤卡片内字段标签（如获奖卡片中的「获奖经历」textarea 标签），防止 findSection 锁死在单张子卡上
+      if (!/^H[1-6]|LEGEND$/.test(element.tagName)) {
+        const nextSib = element.nextElementSibling;
+        const parentCtrls = element.parentElement ? controls(element.parentElement).length : 0;
+        if (parentCtrls >= 1 && parentCtrls <= 2 && nextSib && (
+          nextSib.matches?.("input,textarea,select,[role=combobox]") ||
+          controls(nextSib).length === 1
+        )) return false;
+      }
       const aside = element.closest("aside");
       if (aside && aside.querySelectorAll("a,button,[role=button]").length > 1) return false;
       const text = normalizeText(directText(element) || shortText(element));
@@ -3939,6 +3976,7 @@ function workInfoHeadings() {
   const candidates = queryAllDeep(document, "h1,h2,h3,h4,h5,h6,legend,div,span,p,li")
     .filter(element => {
       if (!isVisible(element) || element.children.length > 5) return false;
+      if (controls(element).length > 0) return false;
       return /^工作信息\d*$/.test(normalizeText(element.textContent));
     });
   return candidates.filter(element =>
@@ -4349,7 +4387,10 @@ async function ensureRecordBlocks(root, definition, count) {
 
 function splitDate(value) {
   const match = String(value || "").match(/(\d{4})\D{0,3}(\d{1,2})?/);
-  return match ? { year: match[1], month: (match[2] || "").padStart(2, "0") } : { year: "", month: "" };
+  if (!match) return { year: "", month: "" };
+  const monthNum = match[2] ? Number(match[2]) : 0;
+  const month = (monthNum >= 1 && monthNum <= 12) ? String(monthNum).padStart(2, "0") : "";
+  return { year: match[1], month };
 }
 
 function numericPart(value) {
@@ -4616,7 +4657,11 @@ async function fillRecord(block, definition, record, overwrite, ctx = {}) {
   let filled = layout.filled;
   let skipped = layout.skipped || 0;
   if (definition.type !== "work") {
+    const prevUsedSize = used.size;
     filled += await fillDateRange(block, record, overwrite, used);
+    if (used.size > prevUsedSize && record.date && !record.start && !record.end) {
+      layout.handledKeys = new Set([...(layout.handledKeys || []), "date"]);
+    }
   }
   if (definition.type === "projects") {
     // 大易/Element 常见两列项目表：「项目内容(input)」放项目名 + 「从事内容(textarea)」放项目描述/职责
@@ -4799,6 +4844,8 @@ async function fillRepeatedSections(store, profile, overwrite, options = {}) {
   const diagnostics = [];
   const handled = new Set();
   const sectionFilledCounts = {};
+  const sectionRoots = {};
+  const controlRecordMap = new WeakMap();
   let educationPlan = null;
   const fillFamily = options.fillFamily !== false;
   for (const definition of REPEAT_DEFS) {
@@ -4871,13 +4918,23 @@ async function fillRepeatedSections(store, profile, overwrite, options = {}) {
       }
 
       usedBlocks.add(block);
+      const assignedEntry = { type: definition.type, record: records[index] };
       const result = await fillRecord(block, definition, records[index], overwrite, { index, personal: store.personal || {} });
-      controls(block).forEach(control => usedControls.add(control));
+      controls(block).forEach(control => {
+        usedControls.add(control);
+        controlRecordMap.set(control, assignedEntry);
+        const w = selectWrapperFor(control);
+        if (w) controlRecordMap.set(w, assignedEntry);
+      });
       result.used.forEach(control => {
         usedControls.add(control);
+        controlRecordMap.set(control, assignedEntry);
         handled.add(control);
         const w = selectWrapperFor(control);
-        if (w) handled.add(w);
+        if (w) {
+          controlRecordMap.set(w, assignedEntry);
+          handled.add(w);
+        }
       });
       if (Array.isArray(result.fieldDiagnostics) && result.fieldDiagnostics.length) {
         diagnostics.push(...result.fieldDiagnostics);
@@ -4942,9 +4999,10 @@ async function fillRepeatedSections(store, profile, overwrite, options = {}) {
         status: isSaveCancelCard ? "需先保存本条" : "未匹配"
       });
     }
+    sectionRoots[definition.type] = root;
     sectionFilledCounts[definition.type] = { filled: filledRecordCount, target: records.length };
   }
-  return { items, handled, educationPlan, diagnostics, sectionFilledCounts };
+  return { items, handled, educationPlan, diagnostics, sectionFilledCounts, sectionRoots, controlRecordMap };
 }
 
 function educationRank(record) {
@@ -5421,11 +5479,54 @@ function hasVisibleValidationError(element) {
   return /必填项未填写|不能为空|此项为必填|格式不正确|格式有误/.test(String(wrap.innerText || "").slice(0, 160));
 }
 
-function auditUnfilledAfterFill(store, profile, data, customFields, settings, existingDiagnostics, repeatedHandled = null, sectionFilledCounts = null) {
+function inferRepeatOwnerType(element, sectionRoots = null, rawLabel = "") {
+  if (sectionRoots) {
+    for (const [secType, root] of Object.entries(sectionRoots)) {
+      if (root && root.contains(element)) return secType;
+    }
+  }
+  const headingHint = `${nearestHeadingFor(element)} ${rawLabel}`;
+  if (/获奖|奖项|荣誉/.test(headingHint)) return "awards";
+  if (/论文|发表|期刊/.test(headingHint)) return "papers";
+  if (/证书|资格/.test(headingHint)) return "certificates";
+  let node = element.parentElement;
+  for (let depth = 0; depth < 10 && node && node !== document.body; depth += 1, node = node.parentElement) {
+    const ctrs = controls(node);
+    if (ctrs.length < 3 || ctrs.length > 24) continue;
+    for (const c of ctrs) {
+      if (c === element || splitYearMonthMarker(c)) continue;
+      const m = matchRepeatControl(c);
+      if (m && m.confidence >= 80 && m.key && m.key.includes(".") && !m.key.startsWith("record.")) {
+        return m.key.split(".")[0];
+      }
+    }
+  }
+  return "";
+}
+
+function recordHasValueForField(secType, fieldKey, record) {
+  if (!record || !fieldKey) return true;
+  if (record[fieldKey] != null && String(record[fieldKey]).trim() !== "") return true;
+  if (secType === "work" && (fieldKey === "type" || fieldKey === "hasWitness")) return true;
+  if (secType === "family" && fieldKey === "isEmergencyContact") return true;
+  if (secType === "awards" && fieldKey === "description" && record.name) return true;
+  if ((secType === "projects" || secType === "work") && ["description", "content", "duty", "result"].includes(fieldKey)) {
+    return Boolean(recordDescription(record));
+  }
+  return false;
+}
+
+function auditUnfilledAfterFill(store, profile, data, customFields, settings, existingDiagnostics, repeatedHandled = null, sectionFilledCounts = null, repeatedMeta = null) {
   const reportedUids = new Set(existingDiagnostics.map(d => d.uid).filter(Boolean));
   const reportedEmptySections = new Set();
   const extra = [];
   const allTargets = fieldTargets();
+  const controlRecordMap = repeatedMeta?.controlRecordMap || null;
+  const sectionRoots = repeatedMeta?.sectionRoots || null;
+  const isAllRecordsFilled = secType => {
+    const meta = sectionFilledCounts?.[secType];
+    return Boolean(meta && meta.filled >= meta.target && meta.target > 0);
+  };
 
   for (const el of allTargets) {
     if (extra.length >= 60) break;
@@ -5481,7 +5582,42 @@ function auditUnfilledAfterFill(store, profile, data, customFields, settings, ex
 
     if (repMatch && repMatch.confidence >= 80 && repMatch.key && repMatch.key.includes(".")) {
       const [secType] = repMatch.key.split(".");
+      const assigned = controlRecordMap?.get(el) || (wrap ? controlRecordMap?.get(wrap) : null);
       if (secType === "record") {
+        if (!assigned) {
+          const ownerType = inferRepeatOwnerType(el, sectionRoots, rawLabel);
+          if (ownerType && isAllRecordsFilled(ownerType)) {
+            continue;
+          }
+        } else {
+          const ym = splitYearMonthMarker(el);
+          const isSingleDateSec = ["awards", "certificates", "papers"].includes(assigned.type) ||
+            /获奖时间|奖励时间|获得时间|取得时间|发表时间/.test(`${dom.nearestHeading || ""} ${rawLabel}`);
+          if (isSingleDateSec) {
+            const parsed = splitDate(assigned.record?.date || assigned.record?.end || assigned.record?.start || "");
+            const missingPart = ym === "year" ? !parsed.year : ym === "month" ? !parsed.month : (!parsed.year && !parsed.month);
+            if (missingPart) {
+              if (required || hasRedErr) {
+                reportedUids.add(uid);
+                markControlVisual(el, "pending");
+                extra.push({
+                  uid,
+                  severity: "warning",
+                  code: "PROFILE_VALUE_MISSING",
+                  key: `${assigned.type}.date`,
+                  title: `资料库缺日期：${rawLabel || repMatch.label}`,
+                  reason: `你的本地记录尚未填写该项${ym === "month" ? "月份" : "日期"}，已跳过未盲填`,
+                  dom
+                });
+              }
+              continue;
+            }
+          } else {
+            const hasStart = Boolean(String(assigned.record?.start || "").trim());
+            const hasEnd = Boolean(String(assigned.record?.end || "").trim());
+            if (!hasStart && !hasEnd) continue;
+          }
+        }
         reportedUids.add(uid);
         markControlVisual(el, "error");
         extra.push({
@@ -5516,13 +5652,17 @@ function auditUnfilledAfterFill(store, profile, data, customFields, settings, ex
       }
       if (def && records.length) {
         const [, fieldKey] = repMatch.key.split(".");
-        const filledMeta = sectionFilledCounts?.[secType];
-        const allRecordsFilled = Boolean(filledMeta && filledMeta.filled >= filledMeta.target && filledMeta.target > 0);
-        // 若该模块已把用户全部记录都填入，剩余空白卡片属于网页多出的冗余空卡（或高中行本就没有学位），非必填不再误报红错
+        const allRecordsFilled = isAllRecordsFilled(secType);
+        // 若该模块已把用户全部记录都填入，且当前控件不在任何已分配记录卡内，属于网页多出的冗余空卡/未用兄弟模块（如同时有工作经历与实习经历），不再误报红错
+        if (allRecordsFilled && !assigned) {
+          continue;
+        }
         if (allRecordsFilled && !required && !hasRedErr) {
           continue;
         }
-        const hasFieldVal = !fieldKey || records.some(r => r && r[fieldKey] != null && String(r[fieldKey]).trim() !== "");
+        const hasFieldVal = assigned
+          ? recordHasValueForField(secType, fieldKey, assigned.record)
+          : (!fieldKey || records.some(r => recordHasValueForField(secType, fieldKey, r)));
         if (!hasFieldVal) {
           if (required || hasRedErr) {
             reportedUids.add(uid);
@@ -5740,7 +5880,7 @@ async function fillCurrentFrame(mode = "supplement", options = {}) {
     ...(baseResult.diagnostics || [])
   ];
   await sleep(180);
-  const residualDiags = auditUnfilledAfterFill(store, profile, data, store.customFields || [], settings, diagnostics, repeated.handled, repeated.sectionFilledCounts);
+  const residualDiags = auditUnfilledAfterFill(store, profile, data, store.customFields || [], settings, diagnostics, repeated.handled, repeated.sectionFilledCounts, repeated);
   if (residualDiags.length) diagnostics.push(...residualDiags);
   if (!items.length) {
     items.push({
