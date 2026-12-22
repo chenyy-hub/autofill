@@ -125,12 +125,13 @@ const REPEAT_DEFS = [
     anchors: ["成员姓名", "亲属姓名", "家庭成员姓名", "姓名", "name"],
     fields: {
       name: ["成员姓名", "亲属姓名", "家庭成员姓名", "姓名", "name"],
-      relation: ["与本人关系", "亲属关系", "成员关系", "称谓", "关系", "relation", "relationship"],
+      relation: ["与本人关系", "是何关系", "与本人是何关系", "亲属关系", "成员关系", "称谓", "关系", "relation", "relationship"],
       age: ["年龄", "出生年月", "出生日期", "age"],
       company: ["工作单位", "工作单位及部门", "单位名称", "任职单位", "所在单位", "工作单位及职务", "公司", "company"],
       position: ["职务", "担任职务", "职位", "岗位", "职业", "position", "title"],
       politics: ["政治面貌", "政党"],
-      phone: ["联系电话", "手机号码", "手机号", "联系方式", "电话", "phone"]
+      phone: ["联系电话", "手机号码", "手机号", "联系方式", "电话", "phone"],
+      isEmergencyContact: ["是否紧急联系人", "是否为紧急联系人", "是否设为紧急联系人"]
     },
     label: record => `${record.relation || "成员"}：${record.name || "未填写姓名"}`
   },
@@ -158,7 +159,7 @@ const REPEAT_DEFS = [
     anchors: ["项目名称", "课题名称", "实践名称", "project name"],
     fields: {
       name: ["项目名称", "课题名称", "实践名称"],
-      role: ["项目角色", "个人角色", "担任角色", "项目职位", "实践角色", "职责"],
+      role: ["项目角色", "个人角色", "担任角色", "项目职位", "实践角色", "担任职务", "职务", "职责"],
       content: ["项目内容", "项目描述", "实践描述", "实践内容", "从事内容", "内容"],
       duty: ["从事内容", "本人职责", "项目中职责", "主要职责", "负责内容"],
       result: ["项目成果", "项目业绩", "成果"],
@@ -202,7 +203,7 @@ const REPEAT_DEFS = [
       date: ["获奖时间", "奖励时间", "获奖日期", "奖励取得时间", "获奖取得时间", "award date"],
       level: ["奖励等级", "奖励类型", "奖项级别", "级别"],
       issuer: ["颁奖机构", "授予单位", "颁发单位", "issuer"],
-      description: ["奖励描述", "奖项描述", "获奖描述", "说明"]
+      description: ["奖励描述", "奖项描述", "获奖描述", "获奖经历", "说明"]
     },
     label: record => record.name || "未填写奖项"
   },
@@ -282,6 +283,7 @@ const FIELD_CONFLICT_GUARDS = {
   position: /月薪|年薪|薪资|薪酬|工资|待遇|福利|证明人/,
   currentPosition: /月薪|年薪|薪资|薪酬|工资|待遇|福利/,
   witness: /是否有|有无/,
+  emergencyContactName: /是否|电话|手机|关系/,
   summary: /项目|工作|实习|奖励|获奖|证书|论文|作品|技能|奖惩/
 };
 
@@ -2762,6 +2764,12 @@ function optionCandidates(target) {
     ".ivu-select-item",
     "[class*='Select-common-item']",
     "[class*='Menu-container']",
+    "[class*='sd-Dropdown-item']",
+    "[class*='sd-Menu-item']",
+    "[class*='sd-Select-item']",
+    "[class*='sd-Select-option']",
+    "[class*='sd-List-item']",
+    "[class*='sd-Option']",
     "[class*='option']",
     "[class*='Option']",
     ".dropdown-item",
@@ -2876,23 +2884,17 @@ function clickableOption(option) {
     ".el-select-dropdown__item",
     ".ivu-select-item",
     "[class*='Menu-container']",
+    "[class*='Select-common-item']",
+    "[class*='sd-Dropdown-item']",
+    "[class*='sd-Menu-item']",
+    "[class*='sd-Select-item']",
+    "[class*='sd-Select-option']",
+    "[class*='sd-Option']",
     "button",
     "li"
   ].join(",");
   if (option.matches(selector)) return option;
-  return option.closest(selector) || option.querySelector([
-    "[role=option]",
-    ".phoenix-select__option",
-    ".phoenix-select__item",
-    ".phoenix-select-list__item",
-    ".phoenix-dropdown__item",
-    ".ant-select-item-option",
-    ".ant-select-dropdown-menu-item",
-    ".atsx-select-dropdown-menu-item",
-    "[class*='Menu-container']",
-    "button",
-    "li"
-  ].join(",")) || option;
+  return option.closest(selector) || option.querySelector(selector) || option;
 }
 
 function optionGroupHasValue(element) {
@@ -2923,10 +2925,18 @@ const lastPortalDebug = new WeakMap();
 
 function visibleFloatingPortals() {
   const candidates = new Set();
-  // Direct body children (React/Vue Portals, Beisen styled-components sc-*)
+  // Direct body children & depth-2 positioned overlays (React/Vue Portals, Sugar Design, Beisen sc-*)
   [...(document.body?.children || [])].forEach(node => {
     if (node.tagName === "DIV" || node.tagName === "SECTION" || node.tagName === "UL") {
-      if (isVisible(node)) candidates.add(node);
+      if (isVisible(node)) {
+        candidates.add(node);
+        [...(node.children || [])].forEach(child => {
+          if ((child.tagName === "DIV" || child.tagName === "UL") && isVisible(child)) {
+            const pos = getComputedStyle(child).position;
+            if (pos === "fixed" || pos === "absolute") candidates.add(child);
+          }
+        });
+      }
     }
   });
   queryAllDeep(document, [
@@ -2939,8 +2949,9 @@ function visibleFloatingPortals() {
     ".el-cascader-panel", ".el-select-dropdown", ".el-popper",
     "[class*='cascader']", "[class*='Cascader']", "[class*='popover']", "[class*='Popover']",
     "[class*='dropdown']", "[class*='Dropdown']", "[class*='modal']", "[class*='Modal']",
-    "[class*='sd-Menu']", "[class*='sd-Select']", "[class*='sd-Popup']", "[class*='sd-Overlay']",
-    "[class*='sd-List']", "[class*='popup']", "[class*='Popup']"
+    "[class*='Menu-container']", "[class*='Select-dropdown']", "[class*='Select-menu']", "[class*='Select-list']",
+    "[class*='sd-Menu']", "[class*='sd-Select']", "[class*='sd-Dropdown']", "[class*='sd-Portal']",
+    "[class*='sd-Popup']", "[class*='sd-Overlay']", "[class*='sd-List']", "[class*='popup']", "[class*='Popup']"
   ].join(",")).forEach(node => {
     if (isVisible(node)) candidates.add(node);
   });
@@ -2955,11 +2966,12 @@ function snapshotPortalState() {
   return map;
 }
 
-function diffOpenedPortal(beforeMap, target) {
+function diffOpenedPortal(beforeMap, target, element = null) {
   const after = visibleFloatingPortals();
   const changed = [];
   for (const node of after) {
-    if (target && (node.contains(target) || target.contains(node))) continue;
+    if (target && (node === target || node.contains(target))) continue;
+    if (element && (node === element || node.contains(element))) continue;
     const len = (node.innerText || "").trim().length;
     if (len < 2) continue;
     const prevLen = beforeMap.get(node);
@@ -2970,6 +2982,25 @@ function diffOpenedPortal(beforeMap, target) {
   // Prefer newly appeared smaller/specific portal overlays over huge full-page wrappers
   changed.sort((a, b) => Number(b.isNew) - Number(a.isNew) || a.len - b.len);
   return changed[0]?.node || null;
+}
+
+function findSugarDesignPortal(target, element) {
+  const menus = [...document.querySelectorAll([
+    "[class*='Menu-container']",
+    "[class*='sd-Dropdown-menu']",
+    "[class*='sd-Select-dropdown']",
+    "[class*='sd-Select-menu']",
+    "[class*='sd-Popover-content']",
+    "[class*='sd-List-list']"
+  ].join(","))]
+    .filter(n => isVisible(n) && (!element || !n.contains(element)) && (n.innerText || "").trim().length >= 2);
+  if (menus.length) return menus[menus.length - 1];
+  const sdItems = [...document.querySelectorAll("[class*='Select-common-item'],[class*='sd-Dropdown-item'],[class*='sd-Menu-item'],[class*='sd-Option']")]
+    .filter(n => isVisible(n) && (!element || !n.contains(element)));
+  if (sdItems.length >= 2) {
+    return sdItems[0].parentElement?.parentElement || sdItems[0].parentElement || null;
+  }
+  return null;
 }
 
 function extractPortalSampleTexts(portal) {
@@ -3034,6 +3065,21 @@ async function openAndDetectPortal(target, element) {
     return elPop;
   }
 
+  // MokaHR Sugar Design (sd-Input-*): 先聚焦并单击一次，直接侦测 Sugar Design 弹窗，避免二次点击切关
+  const isSugarInput = Boolean(/sd-Input|sd-Select/i.test(`${element?.className || ""} ${target?.className || ""}`));
+  if (isSugarInput) {
+    element?.focus?.();
+    clickElement(element || target);
+    await sleep(280);
+    let sdPop = findSugarDesignPortal(target, element) || diffOpenedPortal(before, target, element);
+    if (!sdPop && target && target !== element) {
+      clickElement(target);
+      await sleep(260);
+      sdPop = findSugarDesignPortal(target, element) || diffOpenedPortal(before, target, element);
+    }
+    return sdPop;
+  }
+
   // Try clicking the wrapper first
   clickElement(target);
   await sleep(260);
@@ -3041,18 +3087,18 @@ async function openAndDetectPortal(target, element) {
   const antMenu = visibleOne(".ant-select-dropdown:not(.ant-select-dropdown-hidden)");
   if (antMenu && (!target || !antMenu.contains(target))) return antMenu;
 
-  let portal = diffOpenedPortal(before, target);
+  let portal = findSugarDesignPortal(target, element) || diffOpenedPortal(before, target, element);
   if (!portal && element && element !== target && !target.classList?.contains("ant-select")) {
     clickElement(element);
     await sleep(260);
-    portal = diffOpenedPortal(before, target);
+    portal = findSugarDesignPortal(target, element) || diffOpenedPortal(before, target, element);
   }
   if (!portal && !target.classList?.contains("ant-select")) {
     const trigger = target.querySelector?.("input:not([type=hidden]),[class*='arrow'],[class*='icon'],svg");
     if (trigger && trigger !== element) {
       clickElement(trigger);
       await sleep(260);
-      portal = diffOpenedPortal(before, target);
+      portal = findSugarDesignPortal(target, element) || diffOpenedPortal(before, target, element);
     }
   }
   return portal;
@@ -3859,9 +3905,11 @@ function findAddButton(root, definition) {
     return generic || repeatAddTokens(definition).some(token => text.includes(normalizeText(token)));
   });
   candidates.sort((left, right) => {
+    const leftBtn = left.matches?.("button,a,[role=button]") ? 0 : 1;
+    const rightBtn = right.matches?.("button,a,[role=button]") ? 0 : 1;
     const leftCursor = getComputedStyle(left).cursor === "pointer" ? 0 : 1;
     const rightCursor = getComputedStyle(right).cursor === "pointer" ? 0 : 1;
-    return leftCursor - rightCursor || left.children.length - right.children.length;
+    return leftBtn - rightBtn || leftCursor - rightCursor || left.children.length - right.children.length;
   });
   return candidates[0] || null;
 }
@@ -4499,7 +4547,7 @@ function normalizedEducationChoice(key, value) {
   return source;
 }
 
-async function fillRecord(block, definition, record, overwrite) {
+async function fillRecord(block, definition, record, overwrite, ctx = {}) {
   const used = new Set();
   let layout = { filled: 0, notes: [], diagnostics: [] };
   if (definition.type === "work") {
@@ -4572,6 +4620,14 @@ async function fillRecord(block, definition, record, overwrite) {
     }
     if (definition.type === "work" && key === "hasWitness" && (value == null || String(value).trim() === "")) {
       value = (record.witness || record.witnessPhone) ? "是" : "否";
+    }
+    if (definition.type === "family" && key === "isEmergencyContact" && (value == null || String(value).trim() === "")) {
+      const ecName = String(ctx.personal?.emergencyContactName || "").trim();
+      const isEc = ecName ? (String(record.name || "").trim() === ecName) : (ctx.index === 0);
+      value = isEc ? "是" : "否";
+    }
+    if (definition.type === "awards" && key === "description" && (value == null || String(value).trim() === "") && record.name) {
+      value = record.name;
     }
     if (value == null || String(value).trim() === "") continue;
     const control = findControlByAliases(block, aliases, used, key) ||
@@ -4776,7 +4832,7 @@ async function fillRepeatedSections(store, profile, overwrite, options = {}) {
       }
 
       const block = blocks[index];
-      const result = await fillRecord(block, definition, records[index], overwrite);
+      const result = await fillRecord(block, definition, records[index], overwrite, { index, personal: store.personal || {} });
       result.used.forEach(control => {
         handled.add(control);
         const w = selectWrapperFor(control);
@@ -5318,7 +5374,7 @@ function hasVisibleValidationError(element) {
   return /必填项未填写|不能为空|此项为必填|格式不正确|格式有误/.test(String(wrap.innerText || "").slice(0, 160));
 }
 
-function auditUnfilledAfterFill(store, profile, data, customFields, settings, existingDiagnostics) {
+function auditUnfilledAfterFill(store, profile, data, customFields, settings, existingDiagnostics, repeatedHandled = null) {
   const reportedUids = new Set(existingDiagnostics.map(d => d.uid).filter(Boolean));
   const reportedEmptySections = new Set();
   const extra = [];
@@ -5343,7 +5399,8 @@ function auditUnfilledAfterFill(store, profile, data, customFields, settings, ex
     const stdMatch = matchControl(el, customFields);
     const repMatch = matchRepeatControl(el);
 
-    if (stdMatch && stdMatch.confidence >= 72) {
+    const inRepeatedBlock = Boolean(repeatedHandled?.has(el) || (wrap && repeatedHandled?.has(wrap)));
+    if (!inRepeatedBlock && stdMatch && stdMatch.confidence >= 72) {
       const val = normalizeBaseFieldValue(stdMatch.key, mappedValue(stdMatch.key, data, customFields, settings));
       if (!hasMappedValue(val)) {
         reportedUids.add(uid);
@@ -5630,7 +5687,7 @@ async function fillCurrentFrame(mode = "supplement", options = {}) {
     ...(baseResult.diagnostics || [])
   ];
   await sleep(180);
-  const residualDiags = auditUnfilledAfterFill(store, profile, data, store.customFields || [], settings, diagnostics);
+  const residualDiags = auditUnfilledAfterFill(store, profile, data, store.customFields || [], settings, diagnostics, repeated.handled);
   if (residualDiags.length) diagnostics.push(...residualDiags);
   if (!items.length) {
     items.push({
