@@ -145,6 +145,10 @@ const REPEAT_DEFS = [
       position: ["职位名称", "岗位名称", "任职岗位", "担任岗位", "实习岗位", "担任职务", "职务", "职位", "岗位", "job title", "title", "position"],
       type: ["工作类型", "工作性质", "经历类型", "实习/全职", "employment type"],
       city: ["工作地点", "工作城市", "实习地点", "城市", "location", "city"],
+      industry: ["所在行业", "所属行业", "行业"],
+      supervisor: ["汇报对象", "直接上级", "上级"],
+      scale: ["公司规模", "企业规模", "规模"],
+      nature: ["公司性质", "企业性质"],
       salary: ["职位月薪(税前)", "职位月薪（税前）", "职位月薪", "税前月薪", "薪酬/福利", "薪资/福利", "薪酬", "薪资", "月薪", "salary"],
       leaveReason: ["离职原因", "离职理由", "reason for leaving"],
       description: ["工作职责", "工作内容", "实习内容", "工作描述", "职责描述", "经历描述", "内容", "描述", "description", "responsibilities"],
@@ -1637,7 +1641,7 @@ function matchRepeatControl(element) {
   let best = null;
   REPEAT_DEFS.forEach(definition => {
     Object.entries(definition.fields).forEach(([key, aliases]) => {
-      if (key !== "name" && hasFieldConflict(key, fullHint)) return;
+      if (key !== "name" && !(definition.type === "work" && key === "city") && hasFieldConflict(key, fullHint)) return;
       if (definition.type === "languages" && /计算机|编程|开发|程序|高考|数学|语文|物理|化学|政治|历史|地理|生物|总分|绩点|gpa/i.test(fullHint)) return;
       if (definition.type === "family" && /创业|兼职|实习|工作经历|工作类型|工作描述|工作证明人|项目|支教|应聘|期望|目标|意向/.test(fullHint)) return;
       if (definition.type === "work" && key === "description" && /项目描述|项目内容|项目职责/.test(fullHint)) return;
@@ -2982,7 +2986,19 @@ function diffOpenedPortal(beforeMap, target, element = null) {
   return changed[0]?.node || null;
 }
 
-function findSugarDesignPortal(target, element) {
+function findSugarDesignPortal(target, element, beforeMap = null) {
+  const isFreshOrNear = n => {
+    if (!isVisible(n) || (element && n.contains(element))) return false;
+    const len = (n.innerText || "").trim().length;
+    if (len < 2) return false;
+    if (beforeMap) {
+      const prevLen = beforeMap.get(n);
+      if (prevLen !== undefined && Math.abs(len - prevLen) < 2) {
+        return optionNearTarget(n, target || element);
+      }
+    }
+    return true;
+  };
   const menus = [...document.querySelectorAll([
     "[class*='Menu-container']",
     "[class*='sd-Dropdown-menu']",
@@ -2990,11 +3006,14 @@ function findSugarDesignPortal(target, element) {
     "[class*='sd-Select-menu']",
     "[class*='sd-Popover-content']",
     "[class*='sd-List-list']"
-  ].join(","))]
-    .filter(n => isVisible(n) && (!element || !n.contains(element)) && (n.innerText || "").trim().length >= 2);
-  if (menus.length) return menus[menus.length - 1];
+  ].join(","))].filter(isFreshOrNear);
+  if (menus.length) {
+    const near = menus.filter(n => optionNearTarget(n, target || element));
+    const pool = near.length ? near : menus;
+    return pool[pool.length - 1];
+  }
   const sdItems = [...document.querySelectorAll("[class*='Select-common-item'],[class*='sd-Dropdown-item'],[class*='sd-Menu-item'],[class*='sd-Option']")]
-    .filter(n => isVisible(n) && (!element || !n.contains(element)));
+    .filter(n => isVisible(n) && (!element || !n.contains(element)) && optionNearTarget(n, target || element));
   if (sdItems.length >= 2) {
     return sdItems[0].parentElement?.parentElement || sdItems[0].parentElement || null;
   }
@@ -3063,17 +3082,17 @@ async function openAndDetectPortal(target, element) {
     return elPop;
   }
 
-  // MokaHR Sugar Design (sd-Input-*): 先聚焦并单击一次，直接侦测 Sugar Design 弹窗，避免二次点击切关
+  // MokaHR Sugar Design (sd-Input-*): 优先用 diffOpenedPortal 抓取本次点击新弹出的菜单，绝不误抓页面旧残余菜单
   const isSugarInput = Boolean(/sd-Input|sd-Select/i.test(`${element?.className || ""} ${target?.className || ""}`));
   if (isSugarInput) {
     element?.focus?.();
     clickElement(element || target);
     await sleep(280);
-    let sdPop = findSugarDesignPortal(target, element) || diffOpenedPortal(before, target, element);
+    let sdPop = diffOpenedPortal(before, target, element) || findSugarDesignPortal(target, element, before);
     if (!sdPop && target && target !== element) {
       clickElement(target);
       await sleep(260);
-      sdPop = findSugarDesignPortal(target, element) || diffOpenedPortal(before, target, element);
+      sdPop = diffOpenedPortal(before, target, element) || findSugarDesignPortal(target, element, before);
     }
     return sdPop;
   }
@@ -3085,18 +3104,18 @@ async function openAndDetectPortal(target, element) {
   const antMenu = visibleOne(".ant-select-dropdown:not(.ant-select-dropdown-hidden)");
   if (antMenu && (!target || !antMenu.contains(target))) return antMenu;
 
-  let portal = findSugarDesignPortal(target, element) || diffOpenedPortal(before, target, element);
+  let portal = diffOpenedPortal(before, target, element) || findSugarDesignPortal(target, element, before);
   if (!portal && element && element !== target && !target.classList?.contains("ant-select")) {
     clickElement(element);
     await sleep(260);
-    portal = findSugarDesignPortal(target, element) || diffOpenedPortal(before, target, element);
+    portal = diffOpenedPortal(before, target, element) || findSugarDesignPortal(target, element, before);
   }
   if (!portal && !target.classList?.contains("ant-select")) {
     const trigger = target.querySelector?.("input:not([type=hidden]),[class*='arrow'],[class*='icon'],svg");
     if (trigger && trigger !== element) {
       clickElement(trigger);
       await sleep(260);
-      portal = findSugarDesignPortal(target, element) || diffOpenedPortal(before, target, element);
+      portal = diffOpenedPortal(before, target, element) || findSugarDesignPortal(target, element, before);
     }
   }
   return portal;
@@ -3421,6 +3440,10 @@ async function chooseControl(element, value) {
       sampleOptions: portal ? extractPortalSampleTexts(portal) : options.slice(0, 12).map(o => (o.innerText || o.textContent || "").trim()).filter(Boolean)
     });
     document.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true }));
+    if (/sd-Input|sd-Select/i.test(`${element?.className || ""} ${target?.className || ""}`)) {
+      element?.blur?.();
+      document.body.dispatchEvent(new MouseEvent("mousedown", { bubbles: true, cancelable: true, view: window }));
+    }
     await sleep(120);
     return false;
   }
@@ -4775,6 +4798,7 @@ async function fillRepeatedSections(store, profile, overwrite, options = {}) {
   const items = [];
   const diagnostics = [];
   const handled = new Set();
+  const sectionFilledCounts = {};
   let educationPlan = null;
   const fillFamily = options.fillFamily !== false;
   for (const definition of REPEAT_DEFS) {
@@ -4826,12 +4850,14 @@ async function fillRepeatedSections(store, profile, overwrite, options = {}) {
     }
 
     // 边填边增行（Fill-As-You-Go）：只有当前块成功填入 >0 项，才允许为下一条点击“添加”，杜绝连建几十个空框！
-    // 同时用 usedBlocks 追踪已填 DOM 节点，兼容“顶部插入(prepend)”与“底部追加(append)”两类 React/Vue 列表！
+    // 同时用 usedBlocks + usedControls 追踪已填控件，彻底防止 1 卡拆成 2 卡时重复命中旧卡并兼容顶部插入(prepend)！
     let filledRecordCount = 0;
     let stoppedByEmptyFill = false;
     const usedBlocks = new Set();
+    const usedControls = new Set();
+    const isBlockUsed = b => usedBlocks.has(b) || controls(b).some(c => usedControls.has(c));
     for (let index = 0; index < records.length; index += 1) {
-      let block = blocks.find(b => !usedBlocks.has(b));
+      let block = blocks.find(b => !isBlockUsed(b));
       if (!block) {
         if (addClicks >= maxAddClicks) break;
         const prevCtrlCnt = controls(root).length;
@@ -4840,13 +4866,15 @@ async function fillRepeatedSections(store, profile, overwrite, options = {}) {
         const resAdd = await clickAddRowOnce(root, definition, blocks.length, prevCtrlCnt);
         root = resAdd.root;
         blocks = resAdd.blocks;
-        block = blocks.find(b => !prevBlockSet.has(b) && !usedBlocks.has(b)) || blocks.find(b => !usedBlocks.has(b));
+        block = blocks.find(b => !prevBlockSet.has(b) && !isBlockUsed(b)) || blocks.find(b => !isBlockUsed(b));
         if (!block) break;
       }
 
       usedBlocks.add(block);
       const result = await fillRecord(block, definition, records[index], overwrite, { index, personal: store.personal || {} });
+      controls(block).forEach(control => usedControls.add(control));
       result.used.forEach(control => {
+        usedControls.add(control);
         handled.add(control);
         const w = selectWrapperFor(control);
         if (w) handled.add(w);
@@ -4914,8 +4942,9 @@ async function fillRepeatedSections(store, profile, overwrite, options = {}) {
         status: isSaveCancelCard ? "需先保存本条" : "未匹配"
       });
     }
+    sectionFilledCounts[definition.type] = { filled: filledRecordCount, target: records.length };
   }
-  return { items, handled, educationPlan, diagnostics };
+  return { items, handled, educationPlan, diagnostics, sectionFilledCounts };
 }
 
 function educationRank(record) {
@@ -5159,6 +5188,7 @@ async function fillBaseFields(data, customFields, settings, handled, targets, ai
     }
   }
 
+  const seenUnmatchedLabels = new Set();
   for (let index = 0; index < targets.length; index += 1) {
     const element = targets[index];
     if (handled.has(element) || isBlacklistedControl(element)) continue;
@@ -5183,8 +5213,12 @@ async function fillBaseFields(data, customFields, settings, handled, targets, ai
       if (isBlankControl(element) && !(element instanceof HTMLInputElement && element.type === "file") && !BLACKLIST_CONTROL_RE.test(rawLabel)) {
         const rep = matchRepeatControl(element);
         if (!rep || !rep.key?.includes(".")) {
+          const isReq = isRequiredControl(element) || hasVisibleValidationError(element);
+          const normKey = normalizeText(rawLabel || element.getAttribute?.("placeholder") || "");
+          if (!isReq && normKey && seenUnmatchedLabels.has(normKey)) continue;
+          if (normKey) seenUnmatchedLabels.add(normKey);
           const diag = diagnoseUnmatchedControl(element, customFields);
-          if (isRequiredControl(element) || hasVisibleValidationError(element)) diag.severity = "error";
+          if (isReq) diag.severity = "error";
           diagnostics.push(diag);
           markControlVisual(element, diag.severity === "error" ? "error" : "pending");
         }
@@ -5387,7 +5421,7 @@ function hasVisibleValidationError(element) {
   return /必填项未填写|不能为空|此项为必填|格式不正确|格式有误/.test(String(wrap.innerText || "").slice(0, 160));
 }
 
-function auditUnfilledAfterFill(store, profile, data, customFields, settings, existingDiagnostics, repeatedHandled = null) {
+function auditUnfilledAfterFill(store, profile, data, customFields, settings, existingDiagnostics, repeatedHandled = null, sectionFilledCounts = null) {
   const reportedUids = new Set(existingDiagnostics.map(d => d.uid).filter(Boolean));
   const reportedEmptySections = new Set();
   const extra = [];
@@ -5482,6 +5516,12 @@ function auditUnfilledAfterFill(store, profile, data, customFields, settings, ex
       }
       if (def && records.length) {
         const [, fieldKey] = repMatch.key.split(".");
+        const filledMeta = sectionFilledCounts?.[secType];
+        const allRecordsFilled = Boolean(filledMeta && filledMeta.filled >= filledMeta.target && filledMeta.target > 0);
+        // 若该模块已把用户全部记录都填入，剩余空白卡片属于网页多出的冗余空卡（或高中行本就没有学位），非必填不再误报红错
+        if (allRecordsFilled && !required && !hasRedErr) {
+          continue;
+        }
         const hasFieldVal = !fieldKey || records.some(r => r && r[fieldKey] != null && String(r[fieldKey]).trim() !== "");
         if (!hasFieldVal) {
           if (required || hasRedErr) {
@@ -5700,7 +5740,7 @@ async function fillCurrentFrame(mode = "supplement", options = {}) {
     ...(baseResult.diagnostics || [])
   ];
   await sleep(180);
-  const residualDiags = auditUnfilledAfterFill(store, profile, data, store.customFields || [], settings, diagnostics, repeated.handled);
+  const residualDiags = auditUnfilledAfterFill(store, profile, data, store.customFields || [], settings, diagnostics, repeated.handled, repeated.sectionFilledCounts);
   if (residualDiags.length) diagnostics.push(...residualDiags);
   if (!items.length) {
     items.push({
