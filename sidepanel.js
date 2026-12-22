@@ -75,7 +75,11 @@ async function sendToTab(tabId, payload) {
         await new Promise(r => setTimeout(r, 140));
         return await chrome.tabs.sendMessage(tabId, payload);
       } catch (e2) {
-        return { error: `无法注入脚本（可能是浏览器内置页）：${e2.message || e2}` };
+        const em = String(e2?.message || e2);
+        if (/must request permission|Cannot access contents of url/i.test(em)) {
+          return { error: "扩展刚重载或未获该页热注入权限，请按 F5 刷新当前网页后再试" };
+        }
+        return { error: `无法注入脚本（可能是浏览器内置页）：${em}` };
       }
     }
     return { error: msg };
