@@ -431,7 +431,7 @@ function buildControlDomSnapshot(element) {
   const pDebug = lastPortalDebug.get(element);
   const opts = (comp === "select" || comp === "option-group" || comp === "radio" || comp === "checkbox")
     ? (targetOptions(element).slice(0, 15).length ? targetOptions(element).slice(0, 15) : (pDebug?.sampleOptions || []))
-    : [];
+    : (pDebug?.sampleOptions || []);
   return {
     tag: (element.tagName || "").toLowerCase(),
     type: element.getAttribute?.("type") || "",
@@ -2763,7 +2763,6 @@ function optionCandidates(target) {
     ".el-select-dropdown__item",
     ".ivu-select-item",
     "[class*='Select-common-item']",
-    "[class*='Menu-container']",
     "[class*='sd-Dropdown-item']",
     "[class*='sd-Menu-item']",
     "[class*='sd-Select-item']",
@@ -2883,7 +2882,6 @@ function clickableOption(option) {
     ".atsx-select-dropdown-menu-item",
     ".el-select-dropdown__item",
     ".ivu-select-item",
-    "[class*='Menu-container']",
     "[class*='Select-common-item']",
     "[class*='sd-Dropdown-item']",
     "[class*='sd-Menu-item']",
@@ -4215,6 +4213,12 @@ function recordContainer(anchor, root, anchorControls, definition) {
 }
 
 function recordAnchorControls(root, definition) {
+  const anchorBlocked = text => {
+    if (!text) return false;
+    if (definition.type === "work" && hasFieldConflict("company", text)) return true;
+    if (definition.type === "education" && hasFieldConflict("school", text)) return true;
+    return false;
+  };
   const result = controls(root).filter(control => {
     const controlRoot = ownerRoot(control);
     const explicit = [
@@ -4229,15 +4233,19 @@ function recordAnchorControls(root, definition) {
       control.getAttribute("data-form-field-i18n-name"),
       control.getAttribute("data-label")
     ].filter(Boolean).join(" ");
+    if (anchorBlocked(explicit)) return false;
     return bestAlias(explicit, definition.anchors);
   });
   queryAllDeep(root, "label,span,div,p,dt,dd,th,td").forEach(node => {
     if (!isVisible(node) || queryAllDeep(node, "input,textarea,select,[role=combobox]").length) return;
     const text = `${directText(node)} ${node.getAttribute("aria-label") || ""}`.trim();
+    if (anchorBlocked(text)) return;
     const match = bestAlias(text, definition.anchors);
     if (!match || match.score < 82) return;
     const control = nearestControlsFromLabel(root, node, "anchor", new Set());
-    if (control && !result.includes(control)) result.push(control);
+    if (control && !anchorBlocked(`${labelOf(control)} ${control.getAttribute?.("placeholder") || ""}`) && !result.includes(control)) {
+      result.push(control);
+    }
   });
   return result.sort((left, right) => {
     const position = left.compareDocumentPosition(right);
@@ -4818,20 +4826,25 @@ async function fillRepeatedSections(store, profile, overwrite, options = {}) {
     }
 
     // 边填边增行（Fill-As-You-Go）：只有当前块成功填入 >0 项，才允许为下一条点击“添加”，杜绝连建几十个空框！
+    // 同时用 usedBlocks 追踪已填 DOM 节点，兼容“顶部插入(prepend)”与“底部追加(append)”两类 React/Vue 列表！
     let filledRecordCount = 0;
     let stoppedByEmptyFill = false;
+    const usedBlocks = new Set();
     for (let index = 0; index < records.length; index += 1) {
-      if (index >= blocks.length) {
+      let block = blocks.find(b => !usedBlocks.has(b));
+      if (!block) {
         if (addClicks >= maxAddClicks) break;
         const prevCtrlCnt = controls(root).length;
+        const prevBlockSet = new Set(blocks);
         addClicks += 1;
         const resAdd = await clickAddRowOnce(root, definition, blocks.length, prevCtrlCnt);
         root = resAdd.root;
         blocks = resAdd.blocks;
-        if (index >= blocks.length) break;
+        block = blocks.find(b => !prevBlockSet.has(b) && !usedBlocks.has(b)) || blocks.find(b => !usedBlocks.has(b));
+        if (!block) break;
       }
 
-      const block = blocks[index];
+      usedBlocks.add(block);
       const result = await fillRecord(block, definition, records[index], overwrite, { index, personal: store.personal || {} });
       result.used.forEach(control => {
         handled.add(control);
